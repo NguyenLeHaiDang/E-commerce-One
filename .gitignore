@@ -1,0 +1,64 @@
+# --- [ TỔNG QUAN ] ---
+
+.DS_Store
+
+Thumbs.db
+
+*.log
+
+.env
+
+.env.local
+
+# --- [ BACKEND - JAVA SPRING BOOT ] ---
+
+# Build và các file tạm của Maven/Gradle
+
+backend/target/
+
+backend/build/
+
+backend/.gradle/
+
+backend/bin/
+
+# IDE (IntelliJ, VS Code, Eclipse)
+
+backend/.idea/
+
+backend/*.iws
+
+backend/*.iml
+
+backend/*.ipr
+
+backend/.classpath
+
+backend/.project
+
+backend/.settings/
+
+backend/.vscode/
+
+# Database tạm thời (nếu dùng H2)
+
+backend/*.mv.db
+
+backend/*.trace.db
+
+# --- [ FRONTEND - HTML/JS/BOOTSTRAP ] ---
+
+# Nếu bạn dùng npm/yarn để quản lý Bootstrap/JS
+
+frontend/node_modules/
+
+frontend/dist/
+
+frontend/.vscode/
+
+# Các file sinh ra từ trình duyệt hoặc tool build
+
+frontend/.sass-cache/
+
+frontend/connect.lock
+ 
