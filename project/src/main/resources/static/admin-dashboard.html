@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horstore Admin - Elite Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar-link:hover {
+            background-color: #1e293b;
+            border-left: 4px solid #d97706;
+        }
+
+        .sidebar-link.active {
+            background-color: #1e293b;
+            border-left: 4px solid #d97706;
+            color: #d97706;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex h-screen text-slate-900">
+
+    <aside class="w-72 bg-slate-900 text-white flex flex-col shadow-2xl">
+        <div class="p-8 border-b border-slate-800">
+            <h1 class="text-2xl font-black text-amber-500 tracking-tighter uppercase">Horstore</h1>
+            <p class="text-[10px] text-slate-400 tracking-[0.2em] uppercase font-bold">Admin Dashboard</p>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="#"
+                class="sidebar-link active flex items-center space-x-4 p-4 rounded-lg transition-all duration-300">
+                <i class="fas fa-th-large"></i> <span class="font-bold">Overview</span>
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
+                <i class="fas fa-horse"></i> <span class="font-bold">Manage Horses</span>
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
+                <i class="fas fa-envelope"></i> <span class="font-bold">Inquiries</span>
+                <span class="bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded-full ml-auto">05</span>
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
+                <i class="fas fa-file-contract"></i> <span class="font-bold">Contracts</span>
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
+                <i class="fas fa-users"></i> <span class="font-bold">Customers</span>
+            </a>
+        </nav>
+
+        <div class="p-6 border-t border-slate-800">
+            <a href="index.html"
+                class="flex items-center space-x-3 text-slate-400 hover:text-white transition italic text-sm">
+                <i class="fas fa-arrow-left"></i> <span>Back to Homepage</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+
+        <header class="bg-white border-b border-gray-200 h-20 flex justify-between items-center px-10 shadow-sm">
+            <h2 class="text-xl font-black uppercase tracking-tight">Management Console</h2>
+            <div class="flex items-center space-x-6">
+                <div class="text-right">
+                    <p class="text-xs font-bold text-gray-400 uppercase">Master Admin</p>
+                    <p class="text-sm font-black">Farm Owner</p>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin&background=d97706&color=fff"
+                    class="w-12 h-12 rounded-xl border-2 border-amber-100">
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-10">
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <i class="fas fa-horse-head text-amber-600 mb-4 text-2xl"></i>
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">Live Inventory</p>
+                    <p class="text-3xl font-black">18 Steeds</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <i class="fas fa-hand-holding-usd text-green-600 mb-4 text-2xl"></i>
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">Revenue (Feb)</p>
+                    <p class="text-3xl font-black">$30,500</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <i class="fas fa-calendar-check text-blue-600 mb-4 text-2xl"></i>
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">Appointments</p>
+                    <p class="text-3xl font-black">12 New</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <i class="fas fa-star text-purple-600 mb-4 text-2xl"></i>
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">Active Leads</p>
+                    <p class="text-3xl font-black">09 Requests</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-8 border-b border-gray-50 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-black uppercase">Current Listings</h3>
+                        <p class="text-gray-400 text-sm italic">Edit or update your available horses</p>
+                    </div>
+                    <button
+                        class="bg-slate-900 text-white px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-amber-600 transition duration-300">
+                        <i class="fas fa-plus mr-2"></i> Add New Steed
+                    </button>
+                </div>
+
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">
+                        <tr>
+                            <th class="px-8 py-4">Horse Details</th>
+                            <th class="px-8 py-4">Breed/Lineage</th>
+                            <th class="px-8 py-4">Price Status</th>
+                            <th class="px-8 py-4">Visibility</th>
+                            <th class="px-8 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center space-x-4">
+                                    <img src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=100"
+                                        class="w-12 h-12 rounded-lg object-cover">
+                                    <div>
+                                        <p class="font-black text-slate-800">Arabian Star</p>
+                                        <p class="text-xs text-gray-400">Ref ID: #HS-001</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <span class="text-sm font-bold block">Purebred Arabian</span>
+                                <span
+                                    class="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-bold italic">Champion
+                                    Bloodline</span>
+                            </td>
+                            <td class="px-8 py-6 font-bold text-slate-900">
+                                Contact for Price
+                            </td>
+                            <td class="px-8 py-6">
+                                <span
+                                    class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                                    Available
+                                </span>
+                            </td>
+                            <td class="px-8 py-6 text-right space-x-3">
+                                <button class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
+                                <button class="text-red-400 hover:text-red-600"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center space-x-4">
+                                    <img src="https://images.unsplash.com/photo-1598974357801-cbca100e65d3?w=100"
+                                        class="w-12 h-12 rounded-lg object-cover opacity-60">
+                                    <div>
+                                        <p class="font-black text-slate-800">Midnight Thunder</p>
+                                        <p class="text-xs text-gray-400">Ref ID: #HS-002</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 text-sm font-bold">Thoroughbred</td>
+                            <td class="px-8 py-6 font-bold text-slate-900">$18,500</td>
+                            <td class="px-8 py-6 text-xs font-bold italic text-red-500">
+                                <span
+                                    class="bg-red-50 text-red-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                                    Reserved
+                                </span>
+                            </td>
+                            <td class="px-8 py-6 text-right space-x-3">
+                                <button class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
+                                <button class="text-red-400 hover:text-red-600"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-slate-900 text-white p-8 rounded-2xl shadow-xl">
+                    <h3 class="text-lg font-black uppercase mb-6 text-amber-500">Pending Inquiries</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-amber-600 pl-4 py-2">
+                            <p class="font-bold text-sm">John D. <span class="text-slate-500 font-normal italic ml-2">2
+                                    hours ago</span></p>
+                            <p class="text-xs text-slate-400 mt-1 line-clamp-1">"Interested in 'Arabian Star' for
+                                dressage..."</p>
+                        </div>
+                        <div class="border-l-2 border-slate-700 pl-4 py-2">
+                            <p class="font-bold text-sm">Sarah Jenkins <span
+                                    class="text-slate-500 font-normal italic ml-2">5 hours ago</span></p>
+                            <p class="text-xs text-slate-400 mt-1 line-clamp-1">"Requesting pedigree documents for
+                                Golden Spirit..."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+
+</html>
