@@ -22,57 +22,70 @@
             <img src="assets/logo.png" alt="Horstore Logo" class="h-12 w-auto object-contain">
         </a>
 
-        <div class="hidden md:flex space-x-8 font-bold uppercase text-xs tracking-widest text-slate-600">
-            <a href="#home" class="hover:text-amber-600 transition">Home</a>
-            <a href="#marketplace" class="hover:text-amber-600 transition">Marketplace</a>
-            <a href="#about" class="hover:text-amber-600 transition">About</a>
-            <a href="#contact" class="hover:text-amber-600 transition">Contact</a>
-            <!-- <a href="/login" class="hover:text-amber-600 transition">Log In</a> -->
-            <div class="relative group">
+        <div class="hidden md:flex items-center space-x-8">
+            <div class="flex space-x-8 font-bold uppercase text-xs tracking-widest text-slate-600">
+                <a href="#home" class="hover:text-amber-600 transition">Home</a>
+                <a href="#marketplace" class="hover:text-amber-600 transition">Marketplace</a>
+                <a href="#about" class="hover:text-amber-600 transition">About</a>
+                <a href="#contact" class="hover:text-amber-600 transition">Contact</a>
+            </div>
+            <div id="user-dropdown" class="relative group">
                 <button
-                    class="flex items-center justify-center space-x-3 bg-slate-50 px-4 py-2 rounded-full border border-gray-100 hover:border-amber-200 hover:bg-amber-50 transition-all duration-300">
+                    class="flex items-center space-x-3 bg-slate-50 px-4 py-2 rounded-full border border-gray-100 hover:border-amber-200 hover:bg-amber-50 transition-all duration-300 focus:outline-none">
                     <div
-                        class="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center text-white font-bold text-[10px] shrink-0 border-2 border-white shadow-sm">
-                        <span>AU</span>
+                        class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold text-[10px] shrink-0 border-2 border-white shadow-sm">
+                        <span>JD</span>
                     </div>
 
-                    <span class="text-xs font-black uppercase tracking-widest text-slate-700 leading-none">
-                        My Account
-                    </span>
+                    <div class="text-left leading-tight">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Welcome,</p>
+                        <p class="text-xs font-bold text-slate-700">Jane Doe</p>
+                    </div>
 
                     <i
-                        class="fas fa-chevron-down text-[10px] text-slate-400 group-hover:rotate-180 transition-transform leading-none flex items-center"></i>
+                        class="fas fa-chevron-down text-[10px] text-slate-400 group-hover:rotate-180 transition-transform"></i>
                 </button>
 
                 <div
-                    class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-50 py-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-[100]">
-                    <div class="px-5 py-2 border-b border-gray-50 mb-2">
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Signed in as</p>
-                        <p class="text-sm font-black text-slate-800 truncate">admin@horstore.com</p>
+                    class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-[100]">
+
+                    <div class="px-6 py-3 border-b border-gray-50 mb-2">
+                        <div class="flex justify-between items-center">
+                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Balance</p>
+                            <span
+                                class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold">$1,250.00</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 truncate">jane.doe@example.com</p>
                     </div>
 
-                    <a href="/admin-dashboard"
-                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
-                        <i class="fas fa-chart-line w-5 text-center text-amber-600"></i>
-                        <span class="font-bold">Admin Panel</span>
+                    <a href="/profile"
+                        class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                        <i class="fas fa-user-circle w-5 text-center text-amber-600"></i>
+                        <span>My Profile</span>
                     </a>
-                    <a href="#marketplace"
-                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                    <a href="/my-orders"
+                        class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                        <i class="fas fa-shopping-bag w-5 text-center text-amber-600"></i>
+                        <span>My Orders</span>
+                    </a>
+                    <a href="/favorites"
+                        class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
                         <i class="fas fa-heart w-5 text-center text-amber-600"></i>
-                        <span class="font-bold">Saved Steeds</span>
-                    </a>
-                    <a href="#"
-                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
-                        <i class="fas fa-calendar-check w-5 text-center text-amber-600"></i>
-                        <span class="font-bold">My Bookings</span>
+                        <span>Saved Steeds</span>
                     </a>
 
-                    <div class="h-px bg-gray-50 my-2 mx-5"></div>
+                    <div class="h-px bg-gray-50 my-2 mx-6"></div>
+
+                    <a href="/settings"
+                        class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                        <i class="fas fa-cog w-5 text-center text-slate-400"></i>
+                        <span>Settings</span>
+                    </a>
 
                     <a href="/logout"
-                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-red-500 hover:bg-red-50 transition">
+                        class="flex items-center space-x-3 px-6 py-3 text-sm font-black text-red-500 hover:bg-red-50 transition uppercase tracking-tighter mt-1">
                         <i class="fas fa-sign-out-alt w-5 text-center"></i>
-                        <span class="font-bold uppercase tracking-tighter">Sign Out</span>
+                        <span>Sign Out</span>
                     </a>
                 </div>
             </div>
@@ -105,84 +118,25 @@
             </button>
         </div>
 
-        <!-- HORSE GRID -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-
-            <!-- Horse 1 -->
             <div
                 class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100 overflow-hidden">
                 <div class="relative h-72">
                     <img src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?auto=format&fit=crop&q=80&w=800"
                         class="w-full h-full object-cover">
                     <span
-                        class="absolute top-4 left-4 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                        Purebred
-                    </span>
+                        class="absolute top-4 left-4 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Purebred</span>
                 </div>
                 <div class="p-6">
                     <h3 class="text-xl font-bold mb-1">Arabian Star</h3>
-                    <p class="text-gray-500 text-sm mb-4 italic">
-                        Purebred Arabian • 6 Years Old
-                    </p>
+                    <p class="text-gray-500 text-sm mb-4 italic">Purebred Arabian • 6 Years Old</p>
                     <div class="flex justify-between items-center border-t border-gray-50 pt-4">
-                        <span class="text-lg font-black text-amber-900">
-                            Contact for Price
-                        </span>
+                        <span class="text-lg font-black text-amber-900">Contact for Price</span>
                     </div>
                 </div>
             </div>
-
-            <!-- Horse 2 -->
-            <div
-                class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100 overflow-hidden">
-                <div class="relative h-72">
-                    <img src="https://images.unsplash.com/photo-1598974357801-cbca100e65d3?auto=format&fit=crop&q=80&w=800"
-                        class="w-full h-full object-cover">
-                    <span
-                        class="absolute top-4 left-4 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                        Reserved
-                    </span>
-                </div>
-                <div class="p-6">
-                    <h3 class="text-xl font-bold mb-1">Midnight Thunder</h3>
-                    <p class="text-gray-500 text-sm mb-4 italic">
-                        Thoroughbred • 4 Years Old
-                    </p>
-                    <div class="flex justify-between items-center border-t border-gray-50 pt-4">
-                        <span class="text-lg font-black text-amber-900">
-                            $18,500
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Horse 3 -->
-            <div
-                class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100 overflow-hidden">
-                <div class="relative h-72">
-                    <img src="https://images.unsplash.com/photo-1593179449458-e0d43d512551?auto=format&fit=crop&q=80&w=800"
-                        class="w-full h-full object-cover">
-                    <span
-                        class="absolute top-4 left-4 bg-green-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                        New Arrival
-                    </span>
-                </div>
-                <div class="p-6">
-                    <h3 class="text-xl font-bold mb-1">Golden Spirit</h3>
-                    <p class="text-gray-500 text-sm mb-4 italic">
-                        Palomino Quarter Horse • 5 Years Old
-                    </p>
-                    <div class="flex justify-between items-center border-t border-gray-50 pt-4">
-                        <span class="text-lg font-black text-amber-900">
-                            $12,000
-                        </span>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </main>
-
 
     <section id="about" class="bg-slate-900 py-24 text-white">
         <div class="container mx-auto px-4 grid md:grid-cols-2 gap-16 items-center">
@@ -196,7 +150,7 @@
                     legacies. Every animal in our care is treated with royal dignity and provided with world-class
                     training.
                 </p>
-                <ul class="space-y-4 font-semibold">
+                <ul class="space-y-4 font-semibold text-sm">
                     <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> Verified Purebred Lineage</li>
                     <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> World-Class Veterinary Support</li>
                     <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> Global Safe Transportation</li>
@@ -204,7 +158,6 @@
             </div>
         </div>
     </section>
-
 
     <section id="contact" class="py-24 bg-white">
         <div class="container mx-auto px-4 text-center max-w-3xl">
@@ -228,7 +181,7 @@
     </section>
 
     <footer class="bg-slate-900 py-12 border-t border-slate-800">
-        <div class="container mx-auto px-4 flex flex-col md:row justify-between items-center gap-6">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
             <img src="assets/logo-footer.png" class="h-12 w-auto object-contain">
             <p class="text-gray-500 text-sm">© 2026 Horstore Luxury Marketplace. All rights reserved.</p>
             <div class="flex space-x-6 text-gray-400 text-xl">
@@ -238,7 +191,20 @@
             </div>
         </div>
     </footer>
+    <script>
+        const isLoggedIn = true;
 
+        const loginBtn = document.getElementById('login-btn');
+        const userDropdown = document.getElementById('user-dropdown');
+
+        if (isLoggedIn) {
+            userDropdown.classList.remove('hidden');
+            loginBtn.classList.add('hidden');
+        } else {
+            loginBtn.classList.remove('hidden');
+            userDropdown.classList.add('hidden');
+        }
+    </script>
 </body>
 
 </html>
