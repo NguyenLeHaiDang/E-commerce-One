@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <style>
-        html{
+        html {
             scroll-behavior: smooth;
         }
     </style>
@@ -27,7 +27,55 @@
             <a href="#marketplace" class="hover:text-amber-600 transition">Marketplace</a>
             <a href="#about" class="hover:text-amber-600 transition">About</a>
             <a href="#contact" class="hover:text-amber-600 transition">Contact</a>
-            <a href="/login" class="hover:text-amber-600 transition">Log In</a>
+            <!-- <a href="/login" class="hover:text-amber-600 transition">Log In</a> -->
+            <div class="relative group">
+                <button
+                    class="flex items-center justify-center space-x-3 bg-slate-50 px-4 py-2 rounded-full border border-gray-100 hover:border-amber-200 hover:bg-amber-50 transition-all duration-300">
+                    <div
+                        class="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center text-white font-bold text-[10px] shrink-0 border-2 border-white shadow-sm">
+                        <span>AU</span>
+                    </div>
+
+                    <span class="text-xs font-black uppercase tracking-widest text-slate-700 leading-none">
+                        My Account
+                    </span>
+
+                    <i
+                        class="fas fa-chevron-down text-[10px] text-slate-400 group-hover:rotate-180 transition-transform leading-none flex items-center"></i>
+                </button>
+
+                <div
+                    class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-50 py-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-[100]">
+                    <div class="px-5 py-2 border-b border-gray-50 mb-2">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Signed in as</p>
+                        <p class="text-sm font-black text-slate-800 truncate">admin@horstore.com</p>
+                    </div>
+
+                    <a href="/admin-dashboard"
+                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                        <i class="fas fa-chart-line w-5 text-center text-amber-600"></i>
+                        <span class="font-bold">Admin Panel</span>
+                    </a>
+                    <a href="#marketplace"
+                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                        <i class="fas fa-heart w-5 text-center text-amber-600"></i>
+                        <span class="font-bold">Saved Steeds</span>
+                    </a>
+                    <a href="#"
+                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                        <i class="fas fa-calendar-check w-5 text-center text-amber-600"></i>
+                        <span class="font-bold">My Bookings</span>
+                    </a>
+
+                    <div class="h-px bg-gray-50 my-2 mx-5"></div>
+
+                    <a href="/logout"
+                        class="flex items-center space-x-3 px-5 py-2.5 text-sm text-red-500 hover:bg-red-50 transition">
+                        <i class="fas fa-sign-out-alt w-5 text-center"></i>
+                        <span class="font-bold uppercase tracking-tighter">Sign Out</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </nav>
 
