@@ -1,26 +1,25 @@
 package com.horstore.config;
 
-import com.horstore.service.CustomOAuth2UserService;
 import com.horstore.service.UserDetailServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private CustomOAuth2UserService oauth2UserService;
+    private final UserDetailServiceImpl userDetailsService;
 
-    @Autowired
-    private UserDetailServiceImpl userDetailsService;
+    public SecurityConfig(UserDetailServiceImpl userDetailsService) {
+        this.userDetailsService = userDetailsService;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -32,60 +31,35 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Fixed Asset Paths: Removed "/static" prefix and added "/assets/**"
-                        .requestMatchers(
-                                "/", "/home", "/index", "/login/**", "/logout",
-                                "/register", "/forgot-password", "/error", "/favicon.ico",
-                                "/css/**", "/js/**", "/images/**", "/assets/**", "/webjars/**"
-                        ).permitAll()
-
-                        // 2. Role-based access
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-
+                        .requestMatchers("/", "/home", "/login", "/register", "/assets/**", "/css/**", "/js/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .successHandler(myAuthenticationSuccessHandler())
+                        .defaultSuccessUrl("/home", true)
                         .failureUrl("/login?error=true")
                         .permitAll()
                 )
-                .oauth2Login(oauth2 -> oauth2
+                .oauth2Login(oauth -> oauth
                         .loginPage("/login")
-                        .userInfoEndpoint(userInfo -> userInfo.userService(oauth2UserService))
-                        .successHandler(myAuthenticationSuccessHandler())
+                        .defaultSuccessUrl("/home")
                 )
-                .logout(logout -> logout
-                        .logoutSuccessUrl("/home")
-                        .invalidateHttpSession(true)
-                        .clearAuthentication(true)
-                        .deleteCookies("JSESSIONID")
-                        .permitAll()
-                )
-                // 3. Explicitly tell Spring to use your @Primary service for local login
-                .userDetailsService(userDetailsService);
+                .logout(logout -> logout.logoutSuccessUrl("/home").permitAll());
 
         return http.build();
     }
 
+    // This is the modern way to wire your Service and Encoder without manual setters
     @Bean
-    public AuthenticationSuccessHandler myAuthenticationSuccessHandler() {
-        return (request, response, authentication) -> {
-            var authorities = authentication.getAuthorities();
+    public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
+        AuthenticationManagerBuilder authenticationManagerBuilder =
+                http.getSharedObject(AuthenticationManagerBuilder.class);
 
-            // These logs are great for debugging! Keep them for now.
-            System.out.println("Login Success! User: " + authentication.getName());
-            System.out.println("Authorities assigned: " + authorities);
+        authenticationManagerBuilder
+                .userDetailsService(userDetailsService)
+                .passwordEncoder(passwordEncoder());
 
-            boolean isAdmin = authorities.stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-            if (isAdmin) {
-                response.sendRedirect("/admin/dashboard");
-            } else {
-                response.sendRedirect("/home");
-            }
-        };
+        return authenticationManagerBuilder.build();
     }
 }

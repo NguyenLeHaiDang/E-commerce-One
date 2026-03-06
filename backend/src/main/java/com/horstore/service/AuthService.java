@@ -3,19 +3,21 @@ package com.horstore.service;
 import com.horstore.entity.User;
 import com.horstore.entity.Role;
 import com.horstore.repository.UserRepository;
-import com.horstore.repository.RoleRepository; // Cần import thêm
-import com.horstore.dto.UserRegistrationDto; // Dùng đúng tên DTO của bạn
+import com.horstore.repository.RoleRepository;
+import com.horstore.dto.UserRegistrationDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashSet;
 
 @Service
 public class AuthService {
 
     @Autowired private UserRepository userRepository;
     @Autowired private RoleRepository roleRepository;
-    @Autowired private PasswordEncoder passwordEncoder; // Dùng Bean từ SecurityConfig thay vì new trực tiếp
+    @Autowired private PasswordEncoder passwordEncoder;
 
     @Transactional
     public void register(UserRegistrationDto req) {
@@ -24,25 +26,26 @@ public class AuthService {
         user.setEmail(req.getEmail());
         user.setPhone(req.getPhone());
         user.setAddress(req.getAddress());
-
-        // 1. Đổi setPasswordHash thành setPassword
+        user.setIsActive(true);
         user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setAuthProvider("local");
 
-        // 2. Logic gán Role chuẩn Many-to-Many
         Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER")
-                .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy ROLE_CUSTOMER trong database."));
+                .orElseThrow(() -> new RuntimeException("Error: ROLE_CUSTOMER not found."));
 
-        // Gọi hàm getRoles().add() đã khởi tạo HashSet ở Entity User
+        if (user.getRoles() == null) user.setRoles(new HashSet<>());
         user.getRoles().add(customerRole);
 
         userRepository.save(user);
     }
 
-    public boolean checkPassword(String plain, String hashed) {
-        return passwordEncoder.matches(plain, hashed);
+    // FIX: Add this method to verify passwords
+    public boolean checkPassword(String plainPassword, String hashedPassword) {
+        return passwordEncoder.matches(plainPassword, hashedPassword);
     }
 
+    // FIX: Add this method to update passwords
+    @Transactional
     public void updatePassword(String email, String newPassword) {
         userRepository.findByEmail(email).ifPresent(user -> {
             user.setPassword(passwordEncoder.encode(newPassword));

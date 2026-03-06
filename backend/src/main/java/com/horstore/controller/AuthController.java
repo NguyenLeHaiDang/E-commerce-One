@@ -14,16 +14,7 @@ public class AuthController {
     @Autowired private AuthService authService;
     @Autowired private UserRepository userRepository;
 
-    @PostMapping("/login")
-    public String handleLogin(@ModelAttribute LoginRequest req, Model model) {
-        User user = userRepository.findByEmail(req.getUsername()).orElse(null);
-
-        if (user != null && user.getIsActive() && authService.checkPassword(req.getPassword(), user.getPassword())) {
-            return "redirect:/home";
-        }
-        model.addAttribute("error", "Email hoặc mật khẩu không đúng hoặc tài khoản bị khóa!");
-        return "login";
-    }
+    // REMOVED handleLogin: Spring Security handles POST /login automatically!
 
     @PostMapping("/register")
     public String handleRegister(@ModelAttribute UserRegistrationDto req, Model model) {
@@ -32,7 +23,7 @@ public class AuthController {
             return "redirect:/login?success";
         } catch (Exception e) {
             model.addAttribute("error", "Đăng ký thất bại: " + e.getMessage());
-            return "login"; // Quay lại trang login chứa Modal
+            return "login";
         }
     }
 
@@ -44,7 +35,7 @@ public class AuthController {
         } else {
             model.addAttribute("error", "Email không tồn tại trong hệ thống!");
         }
-        return "login"; // Trả về trang login để hiện thông báo
+        return "login";
     }
 
     @PostMapping("/change-password")
