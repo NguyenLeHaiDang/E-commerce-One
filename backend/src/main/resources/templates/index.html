@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -7,19 +7,18 @@
     <title>Horstore - Premium Horse Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
     <style>
-        html {
-            scroll-behavior: smooth;
-        }
+        html { scroll-behavior: smooth; }
+        [ok-cloak] { display: none; }
     </style>
 </head>
 
 <body class="bg-gray-50 text-slate-900">
 
 <nav class="bg-white shadow px-10 py-5 flex justify-between items-center sticky top-0 z-50">
-    <a href="#home" class="flex items-center">
-        <img src="assets/logo.png" alt="Horstore Logo" class="h-12 w-auto object-contain">
+    <a th:href="@{/}" class="flex items-center">
+        <img th:src="@{/assets/logo.png}" alt="Horstore Logo" class="h-12 w-auto object-contain">
     </a>
 
     <div class="hidden md:flex items-center space-x-8">
@@ -29,60 +28,52 @@
             <a href="#about" class="hover:text-amber-600 transition">About</a>
             <a href="#contact" class="hover:text-amber-600 transition">Contact</a>
         </div>
-        <div id="user-dropdown" class="relative group">
-            <button
-                    class="flex items-center space-x-3 bg-slate-50 px-4 py-2 rounded-full border border-gray-100 hover:border-amber-200 hover:bg-amber-50 transition-all duration-300 focus:outline-none">
-                <div
-                        class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold text-[10px] shrink-0 border-2 border-white shadow-sm">
-                    <span>JD</span>
+
+        <a th:if="${name == null}" th:href="@{/login}" id="login-btn"
+           class="bg-amber-600 text-white px-6 py-2 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-amber-700 transition shadow-md">
+            Login
+        </a>
+
+        <div th:if="${name != null}" id="user-dropdown" class="relative group">
+            <button class="flex items-center space-x-3 bg-slate-50 px-4 py-2 rounded-full border border-gray-100 hover:border-amber-200 hover:bg-amber-50 transition-all duration-300 focus:outline-none">
+
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold text-[10px] shrink-0 border-2 border-white shadow-sm overflow-hidden">
+                    <img th:if="${photo != null && photo != ''}" th:src="${photo}" class="w-full h-full object-cover">
+                    <span th:if="${photo == null || photo == ''}" th:text="${#strings.substring(name,0,1)}">U</span>
                 </div>
 
                 <div class="text-left leading-tight">
                     <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Welcome,</p>
-                    <p class="text-xs font-bold text-slate-700">Jane Doe</p>
+                    <p class="text-xs font-bold text-slate-700" th:text="${name}">User</p>
                 </div>
 
-                <i
-                        class="fas fa-chevron-down text-[10px] text-slate-400 group-hover:rotate-180 transition-transform"></i>
+                <i class="fas fa-chevron-down text-[10px] text-slate-400 group-hover:rotate-180 transition-transform"></i>
             </button>
 
-            <div
-                    class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-[100]">
+            <div class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-[100]">
 
                 <div class="px-6 py-3 border-b border-gray-50 mb-2">
                     <div class="flex justify-between items-center">
-                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Balance</p>
-                        <span
-                                class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold">$1,250.00</span>
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Account Status</p>
+                        <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold">Active</span>
                     </div>
-                    <p class="text-sm font-bold text-slate-800 truncate">jane.doe@example.com</p>
+                    <p class="text-sm font-bold text-slate-800 truncate" th:text="${email}">user@example.com</p>
                 </div>
 
-                <a href="/profile"
+                <a th:href="@{/profile}"
                    class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
                     <i class="fas fa-user-circle w-5 text-center text-amber-600"></i>
                     <span>My Profile</span>
                 </a>
-                <a href="/my-orders"
+                <a th:href="@{/my-orders}"
                    class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
                     <i class="fas fa-shopping-bag w-5 text-center text-amber-600"></i>
                     <span>My Orders</span>
                 </a>
-                <a href="/favorites"
-                   class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
-                    <i class="fas fa-heart w-5 text-center text-amber-600"></i>
-                    <span>Saved Steeds</span>
-                </a>
 
                 <div class="h-px bg-gray-50 my-2 mx-6"></div>
 
-                <a href="/settings"
-                   class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
-                    <i class="fas fa-cog w-5 text-center text-slate-400"></i>
-                    <span>Settings</span>
-                </a>
-
-                <a href="/logout"
+                <a th:href="@{/logout}"
                    class="flex items-center space-x-3 px-6 py-3 text-sm font-black text-red-500 hover:bg-red-50 transition uppercase tracking-tighter mt-1">
                     <i class="fas fa-sign-out-alt w-5 text-center"></i>
                     <span>Sign Out</span>
@@ -92,13 +83,12 @@
     </div>
 </nav>
 
-<header id="home"
-        class="relative h-[600px] flex items-center justify-center bg-slate-900 text-white overflow-hidden">
-    <img src="assets/home.jpg" class="absolute w-full h-full object-cover opacity-40">
+<header id="home" class="relative h-[600px] flex items-center justify-center bg-slate-900 text-white overflow-hidden">
+    <img th:src="@{/assets/home.jpg}" class="absolute w-full h-full object-cover opacity-40">
     <div class="relative z-10 text-center px-4">
         <h2 class="text-6xl font-bold mb-4">Elite Royal Steeds</h2>
-        <p class="text-xl text-gray-300 max-w-2xl mx-auto">Connecting passionate horse enthusiasts with the world's
-            most prestigious and well-bred lineages.</p>
+        <p class="text-xl text-gray-300 max-w-2xl mx-auto">Connecting passionate horse enthusiasts with the world's most
+            prestigious lineages.</p>
         <a href="#marketplace"
            class="inline-block mt-8 bg-amber-600 text-white px-8 py-3 rounded-full font-bold hover:bg-amber-700 transition">Explore
             Collection</a>
@@ -106,26 +96,22 @@
 </header>
 
 <main id="marketplace" class="container mx-auto py-20 px-4">
-    <div
-            class="flex flex-col md:flex-row justify-between items-center md:items-end mb-12 gap-4 border-l-4 border-amber-600 pl-6">
+    <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-12 gap-4 border-l-4 border-amber-600 pl-6">
         <div>
             <h2 class="text-4xl font-bold uppercase tracking-tight">Available Horses</h2>
-            <p class="text-gray-500 italic text-lg text-amber-800">Our finest selection for February 2026</p>
+            <p class="text-gray-500 italic text-lg">Our finest selection for 2026</p>
         </div>
-        <button
-                class="bg-slate-900 text-white px-8 py-3 rounded-lg font-bold hover:bg-amber-800 transition shadow-lg">
+        <button class="bg-slate-900 text-white px-8 py-3 rounded-lg font-bold hover:bg-amber-800 transition shadow-lg">
             Filter by Breed
         </button>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div
-                class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100 overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100 overflow-hidden">
             <div class="relative h-72">
                 <img src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?auto=format&fit=crop&q=80&w=800"
                      class="w-full h-full object-cover">
-                <span
-                        class="absolute top-4 left-4 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Purebred</span>
+                <span class="absolute top-4 left-4 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Purebred</span>
             </div>
             <div class="p-6">
                 <h3 class="text-xl font-bold mb-1">Arabian Star</h3>
@@ -141,19 +127,17 @@
 <section id="about" class="bg-slate-900 py-24 text-white">
     <div class="container mx-auto px-4 grid md:grid-cols-2 gap-16 items-center">
         <div>
-            <img src="assets/about.jpg" class="rounded-2xl shadow-2xl border-4 border-amber-600/20">
+            <img th:src="@{/assets/about.jpg}" class="rounded-2xl shadow-2xl border-4 border-amber-600/20"
+                 alt="About Horstore">
         </div>
         <div>
             <h2 class="text-4xl font-bold mb-6 text-amber-500">About Horstore</h2>
             <p class="text-gray-300 text-lg leading-relaxed mb-6">
-                Horstore is the gold standard in premium horse trading. We don't just sell horses; we build
-                legacies. Every animal in our care is treated with royal dignity and provided with world-class
-                training.
+                Horstore is the gold standard in premium horse trading. We don't just sell horses; we build legacies.
             </p>
             <ul class="space-y-4 font-semibold text-sm">
                 <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> Verified Purebred Lineage</li>
                 <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> World-Class Veterinary Support</li>
-                <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> Global Safe Transportation</li>
             </ul>
         </div>
     </div>
@@ -162,10 +146,7 @@
 <section id="contact" class="py-24 bg-white">
     <div class="container mx-auto px-4 text-center max-w-3xl">
         <h2 class="text-4xl font-bold mb-4 uppercase">Get In Touch</h2>
-        <p class="text-gray-600 mb-12">Interested in one of our steeds? Leave a message and our expert will contact
-            you within 24 hours.</p>
-
-        <form class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+        <form class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-12">
             <input type="text" placeholder="Your Name"
                    class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
             <input type="email" placeholder="Email Address"
@@ -180,38 +161,16 @@
     </div>
 </section>
 
-<footer class="bg-slate-900 py-8 border-t border-slate-800">
-    <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-        <img src="assets/logo-footer.png" class="h-8 w-auto opacity-80 hover:opacity-100 transition">
-
-        <p class="text-gray-500 text-[11px] uppercase tracking-[0.2em] font-medium">
-            © 2026 Horstore Luxury. All rights reserved.
-        </p>
-
-        <div class="flex space-x-5">
-            <a href="#" class="text-gray-500 hover:text-amber-500 transition-colors text-sm"><i
-                    class="fab fa-facebook-f"></i></a>
-            <a href="#" class="text-gray-500 hover:text-amber-500 transition-colors text-sm"><i
-                    class="fab fa-instagram"></i></a>
-            <a href="#" class="text-gray-500 hover:text-amber-500 transition-colors text-sm"><i
-                    class="fab fa-linkedin-in"></i></a>
+<footer class="bg-slate-900 py-12 border-t border-slate-800">
+    <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+        <img th:src="@{/assets/logo-footer.png}" class="h-12 w-auto object-contain">
+        <p class="text-gray-500 text-sm">© 2026 Horstore Luxury Marketplace. All rights reserved.</p>
+        <div class="flex space-x-6 text-gray-400 text-xl">
+            <a href="#" class="hover:text-amber-500"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="hover:text-amber-500"><i class="fab fa-instagram"></i></a>
         </div>
     </div>
 </footer>
-<script>
-    const isLoggedIn = true;
 
-    const loginBtn = document.getElementById('login-btn');
-    const userDropdown = document.getElementById('user-dropdown');
-
-    if (isLoggedIn) {
-        userDropdown.classList.remove('hidden');
-        loginBtn.classList.add('hidden');
-    } else {
-        loginBtn.classList.remove('hidden');
-        userDropdown.classList.add('hidden');
-    }
-</script>
 </body>
-
 </html>
