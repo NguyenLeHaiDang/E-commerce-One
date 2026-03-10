@@ -1,7 +1,11 @@
 spring:
   # 1. Cấu hình kết nối SQL Server
   datasource:
+<<<<<<< HEAD
     url: jdbc:sqlserver://localhost:1433;databaseName=HorseStore_v1;encrypt=true;trustServerCertificate=true
+=======
+    url: jdbc:sqlserver://localhost:1433;databaseName=horse_v2;encrypt=true;trustServerCertificate=true
+>>>>>>> dd79d4a (update form)
     username: sa
     password: 123
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
