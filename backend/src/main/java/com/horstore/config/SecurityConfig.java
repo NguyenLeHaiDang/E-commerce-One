@@ -31,7 +31,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/home", "/login", "/register", "/assets/**", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/", "/home", "/login", "/register", "/assets/**", "/css/**", "/js/**", "/admin/bookings").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -3,7 +3,7 @@ spring:
   datasource:
     url: jdbc:sqlserver://localhost:1433;databaseName=HorseStore_v1;encrypt=true;trustServerCertificate=true
     username: sa
-    password: 1234
+    password: 123
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
 
   # 2. Cấu hình JPA / Hibernate
@@ -38,7 +38,7 @@ spring:
             user-name-attribute: email
 # 4. Cấu hình cổng chạy ứng dụng
 server:
-  port: 8081
+  port: 8080
 
 logging:
   level:
