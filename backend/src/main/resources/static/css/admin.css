@@ -1,0 +1,19 @@
+  .sidebar-link:hover {
+      background-color: #1e293b;
+      border-left: 4px solid #d97706;
+  }
+
+  .sidebar-link.active {
+      background-color: #1e293b;
+      border-left: 4px solid #d97706;
+      color: #d97706;
+  }
+
+  .overflow-y-auto::-webkit-scrollbar {
+      width: 5px;
+  }
+
+  .overflow-y-auto::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+  }
