@@ -26,4 +26,16 @@ public class AdminController {
         // Ensure this file exists at: src/main/resources/templates/admin-dashboard.html
         return "admin-dashboard";
     }
+
+    @GetMapping("/horses")
+    public String manageHorses(Model model) {
+        // In the future, fetch from horseService.findAll()
+        return "horse-manage";
+    }
+
+    @GetMapping("/users")
+    public String manageUsers(Model model) {
+        // In the future, fetch from userService.findAll()
+        return "user-manage";
+    }
 }

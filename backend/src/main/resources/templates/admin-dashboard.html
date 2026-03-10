@@ -6,13 +6,8 @@
     <title>Admin Dashboard - Horstore</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        .sidebar-link.active {
-            background: rgba(245, 158, 11, 0.1);
-            color: #f59e0b;
-            border-left: 4px solid #f59e0b;
-        }
-    </style>
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 
 <body class="bg-gray-100 flex h-screen text-slate-900 font-sans overflow-hidden">
@@ -26,30 +21,27 @@
     </div>
 
     <nav class="flex-1 px-4 py-6 space-y-2">
-        <a th:href="@{/admin/dashboard}" class="sidebar-link active flex items-center space-x-4 p-4 rounded-lg transition-all duration-300">
-            <i class="fas fa-th-large w-5 text-center text-amber-500"></i>
-            <span class="font-bold">Overview</span>
+        <a th:href="@{/admin/dashboard}"
+           class="sidebar-link active flex items-center space-x-4 p-4 rounded-lg transition-all duration-300">
+            <i class="fas fa-th-large"></i> <span class="font-bold">Overview</span>
         </a>
-        <a href="#" class="flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
-            <i class="fas fa-horse w-5 text-center"></i>
-            <span class="font-bold">Manage Horses</span>
+        <a th:href="@{/admin/horses}"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:bg-slate-800">
+            <i class="fas fa-horse"></i> <span class="font-bold">Manage Horses</span>
         </a>
-        <a th:href="@{/admin/inquiries}" class="flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
-            <i class="fas fa-envelope w-5 text-center"></i>
-            <span class="font-bold">Inquiries</span>
-            <span class="ml-auto bg-amber-600 text-[10px] px-2 py-0.5 rounded-full text-white">05</span>
+        <a href="#"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400 relative">
+            <i class="fas fa-envelope"></i> <span class="font-bold">Inquiries</span>
+            <span
+                    class="absolute right-4 bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">05</span>
         </a>
-        <a href="#" class="flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
-            <i class="fas fa-file-contract w-5 text-center"></i>
-            <span class="font-bold">Contracts</span>
+        <a href="#"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
+            <i class="fas fa-file-contract"></i> <span class="font-bold">Contracts</span>
         </a>
-        <a href="#" class="flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
-            <i class="fas fa-users w-5 text-center"></i>
-            <span class="font-bold">Customers</span>
-        </a>
-        <a th:href="@{/admin/bookings}" class="flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
-            <i class="fas fa-calendar-check w-5 text-center"></i>
-            <span class="font-bold">Bookings</span>
+        <a th:href="@{/admin/users}"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:bg-slate-800">
+            <i class="fas fa-user-shield"></i> <span class="font-bold">User Management</span>
         </a>
     </nav>
 
@@ -69,23 +61,27 @@
         <div class="relative group">
             <button class="flex items-center space-x-4 focus:outline-none py-2 pl-4 pr-2 rounded-2xl hover:bg-gray-50 transition-all duration-300">
                 <div class="text-right">
-                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-tight">Master Admin</p>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-tight">Master
+                        Admin</p>
                     <p class="text-sm font-black text-slate-800 flex items-center justify-end leading-tight">
                         <span th:text="${adminName != null ? adminName : 'Farm Owner'}">Farm Owner</span>
                         <i class="fas fa-chevron-down ml-2 text-[10px] text-gray-400 group-hover:text-amber-600 transition-colors"></i>
                     </p>
                 </div>
                 <div class="w-11 h-11 bg-amber-600 rounded-xl flex items-center justify-center border-2 border-amber-100 shadow-sm">
-                    <span class="text-white font-black text-base" th:text="${initials != null ? initials : 'AD'}">AD</span>
+                    <span class="text-white font-black text-base"
+                          th:text="${initials != null ? initials : 'AD'}">AD</span>
                 </div>
             </button>
 
             <div class="absolute right-0 w-64 mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[100] transform translate-y-2 group-hover:translate-y-0">
                 <div class="px-6 py-4 border-b border-gray-50 mb-2">
                     <p class="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Signed in as</p>
-                    <p class="text-sm font-bold text-slate-800 truncate" th:text="${adminEmail != null ? adminEmail : 'admin@horstore.com'}">admin@horstore.com</p>
+                    <p class="text-sm font-bold text-slate-800 truncate"
+                       th:text="${adminEmail != null ? adminEmail : 'admin@horstore.com'}">admin@horstore.com</p>
                 </div>
-                <a th:href="@{/logout}" class="flex items-center space-x-3 px-6 py-4 text-sm font-black text-red-500 hover:bg-red-50 transition uppercase tracking-tighter">
+                <a th:href="@{/logout}"
+                   class="flex items-center space-x-3 px-6 py-4 text-sm font-black text-red-500 hover:bg-red-50 transition uppercase tracking-tighter">
                     <i class="fas fa-power-off w-5 text-center"></i>
                     <span>Logout System</span>
                 </a>
@@ -146,7 +142,9 @@
                                 <span class="bg-blue-100 text-blue-700 text-[10px] px-3 py-1 rounded-full font-bold uppercase">Confirmed</span>
                             </td>
                             <td class="px-8 py-6 text-right">
-                                <button class="bg-slate-900 text-white text-[10px] font-black px-4 py-2 rounded-lg hover:bg-amber-600 transition uppercase">Done</button>
+                                <button class="bg-slate-900 text-white text-[10px] font-black px-4 py-2 rounded-lg hover:bg-amber-600 transition uppercase">
+                                    Done
+                                </button>
                             </td>
                         </tr>
                         </tbody>
