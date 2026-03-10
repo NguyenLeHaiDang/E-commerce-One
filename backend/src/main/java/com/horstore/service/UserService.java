@@ -16,11 +16,13 @@ public class UserService { // Logic only, no "implements UserDetailsService"
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -31,8 +33,12 @@ public class UserService { // Logic only, no "implements UserDetailsService"
         user.setPhone(dto.getPhone());
         user.setAddress(dto.getAddress());
 
-        // Critical: Set to true so user isn't locked out immediately
-        user.setIsActive(true);
+        // 1. Account starts as inactive until email is verified
+        user.setIsActive(false);
+
+        // 2. Generate a unique verification token
+        String token = java.util.UUID.randomUUID().toString();
+        user.setVerificationCode(token);
 
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setAuthProvider("local");
@@ -44,5 +50,18 @@ public class UserService { // Logic only, no "implements UserDetailsService"
         user.getRoles().add(customerRole);
 
         userRepository.save(user);
+
+        // 3. Send the activation email in English
+        String activationLink = "http://localhost:8081/verify?token=" + token;
+
+        String subject = "Verify Your Horstore Elite Account";
+        String body = "Dear " + user.getFullName() + ",\n\n"
+                + "Thank you for joining Horstore! To access your elite collection, "
+                + "please verify your account by clicking the link below:\n\n"
+                + activationLink + "\n\n"
+                + "If you did not create this account, please ignore this email.\n"
+                + "Best regards,\nThe Horstore Team";
+
+        emailService.sendEmail(user.getEmail(), subject, body);
     }
 }

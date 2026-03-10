@@ -1,16 +1,15 @@
 spring:
   # 1. Cấu hình kết nối SQL Server
   datasource:
-    url: jdbc:sqlserver://localhost:1433;databaseName=HorseStore_v1;encrypt=true;trustServerCertificate=true
+    url: jdbc:sqlserver://localhost:1433;databaseName=horse_v2;encrypt=true;trustServerCertificate=true
     username: sa
-    password: 1234
+    password: 123
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
 
   # 2. Cấu hình JPA / Hibernate
   jpa:
     hibernate:
       ddl-auto: none
-      # DÒNG THÊM VÀO Ở ĐÂY: Giữ nguyên tên cột AuthProvider, ProviderID
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     show-sql: true
@@ -18,7 +17,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.SQLServerDialect
 
-  # 3. Cấu hình Đăng nhập Google & Phỏ bờ (OAuth2)
+  # 3. Cấu hình Đăng nhập Google & Facebook (OAuth2)
   security:
     oauth2:
       client:
@@ -36,6 +35,22 @@ spring:
         provider:
           google:
             user-name-attribute: email
+
+  # --- PHẦN THÊM VÀO: Cấu hình gửi Email ---
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    # Bạn nên thay thế bằng email cá nhân hoặc email dự án của mình
+    username: troixanh3008@gmail.com
+    # ĐÂY PHẢI LÀ MẬT KHẨU ỨNG DỤNG (16 ký tự), không phải mật khẩu thường
+    password: zjbw enxu vlhk tqcf
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 # 4. Cấu hình cổng chạy ứng dụng
 server:
   port: 8081
@@ -45,4 +60,3 @@ logging:
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-
