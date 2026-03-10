@@ -31,28 +31,37 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     public String handleForgot(@RequestParam String email, Model model) {
+        // Check if the user exists in the horse_v2 database
         User user = userRepository.findByEmail(email).orElse(null);
+
         if (user != null) {
             // 1. Generate a random secure token
             String token = UUID.randomUUID().toString();
             user.setResetToken(token);
             userRepository.save(user);
 
-            // 2. Send the reset email
+            // 2. Prepare the reset link
             String resetLink = "http://localhost:8081/reset-password?token=" + token;
             String subject = "Horstore Elite - Password Reset Request";
-            String body = "Dear Customer,\n\n"
+            String body = "Dear " + user.getFullName() + ",\n\n"
                     + "We received a request to reset your password. Please click the link below to set a new one:\n"
                     + resetLink + "\n\n"
                     + "If you did not request this, please ignore this email.\n"
                     + "Best regards,\nThe Horstore Team";
 
+            // 3. Send the email
             emailService.sendEmail(email, subject, body);
 
+            // Success message for the UI
             model.addAttribute("msg", "A password reset link has been sent to your email address.");
+            model.addAttribute("showForgot", true); // KEEP MODAL OPEN TO SHOW ERROR
         } else {
+            // ERROR: This triggers the "Email Not Found" message in the UI
             model.addAttribute("error", "We couldn't find an account associated with that email address.");
+            model.addAttribute("showForgot", true); // KEEP MODAL OPEN TO SHOW ERROR
         }
+
+        // Return to login page to show the alert
         return "login";
     }
 

@@ -11,7 +11,7 @@
 <body class="bg-slate-900 min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
 
 <div class="absolute inset-0 z-0">
-    <img th:src="@{/assets/home.jpg}" class="w-full h-full object-cover opacity-30 blur-md">
+    <img th:src="@{/assets/home.jpg}" class="w-full h-full object-cover opacity-30 blur-md" alt="background">
 </div>
 
 <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-8 md:p-12 z-10 relative border border-white/20">
@@ -30,7 +30,10 @@
     <div th:if="${param.success}" class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-xs font-bold rounded-xl">
         <i class="fas fa-check-circle mr-2"></i> Registration successful! Please login.
     </div>
-    <div th:if="${msg}" class="mb-6 p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-700 text-xs font-bold rounded-xl" th:text="${msg}"></div>
+    <div th:if="${msg != null && !msg.contains('link has been sent')}"
+         class="mb-6 p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-700 text-xs font-bold rounded-xl"
+         th:text="${msg}">
+    </div>
 
     <form th:action="@{/login}" method="post" class="space-y-5">
         <div class="relative">
@@ -63,7 +66,7 @@
 
     <div class="grid grid-cols-2 gap-4">
         <a th:href="@{/oauth2/authorization/google}" class="flex items-center justify-center space-x-2 py-3 border-2 border-slate-50 rounded-2xl hover:bg-slate-50 transition font-bold text-[11px] text-slate-600">
-            <img src="https://www.svgrepo.com/show/355037/google.svg" class="w-4 h-4"><span>Google</span>
+            <img src="https://www.svgrepo.com/show/355037/google.svg" class="w-4 h-4" alt="Google"><span>Google</span>
         </a>
         <a th:href="@{/oauth2/authorization/facebook}" class="flex items-center justify-center space-x-2 py-3 bg-[#1877F2] text-white rounded-2xl hover:opacity-90 transition font-bold text-[11px]">
             <i class="fab fa-facebook-f"></i><span>Facebook</span>
@@ -79,21 +82,39 @@
 
 <div id="forgotModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-10 relative">
-        <button onclick="toggleModal('forgotModal', false)" class="absolute top-6 right-6 text-slate-300 hover:text-slate-800"><i class="fas fa-times text-xl"></i></button>
+        <button type="button" onclick="toggleModal('forgotModal', false)" class="absolute top-6 right-6 text-slate-300 hover:text-slate-800 transition">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+
         <div class="text-center mb-8">
             <i class="fas fa-unlock-keyhole text-3xl text-amber-500 mb-4"></i>
             <h3 class="text-xl font-black text-slate-800 uppercase italic tracking-tight">Reset Password</h3>
         </div>
+
+        <div th:if="${error != null && error.contains('associated with that email')}"
+             class="mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
+            <i class="fas fa-exclamation-triangle mr-1"></i> <span th:text="${error}"></span>
+        </div>
+
+        <div th:if="${msg != null && msg.contains('link has been sent')}"
+             class="mb-4 p-3 bg-green-50 border-l-4 border-green-500 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
+            <i class="fas fa-paper-plane mr-1"></i> <span th:text="${msg}"></span>
+        </div>
+
         <form th:action="@{/forgot-password}" method="post" class="space-y-4">
             <input type="email" name="email" required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-amber-500 transition-all text-sm font-medium" placeholder="Email Address">
-            <button type="submit" class="w-full bg-amber-500 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-xs">Reset Now</button>
+            <button type="submit" class="w-full bg-amber-500 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-xs hover:bg-amber-600 transition-all shadow-lg shadow-amber-500/20">
+                Reset Now
+            </button>
         </form>
     </div>
 </div>
 
 <div id="regModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl p-10 relative overflow-y-auto max-h-[90vh]">
-        <button onclick="toggleModal('regModal', false)" class="absolute top-6 right-6 text-slate-300 hover:text-slate-800"><i class="fas fa-times text-xl"></i></button>
+        <button type="button" onclick="toggleModal('regModal', false)" class="absolute top-6 right-6 text-slate-300 hover:text-slate-800 transition">
+            <i class="fas fa-times text-xl"></i>
+        </button>
         <div class="text-center mb-8">
             <h3 class="text-2xl font-black text-slate-800 uppercase italic tracking-tight">Join Horstore</h3>
             <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-2">Create your elite account</p>
@@ -104,22 +125,44 @@
             <input type="password" name="password" required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Password">
             <input type="text" name="phone" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Phone Number">
             <input type="text" name="address" class="md:col-span-2 w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Full Address">
-            <button type="submit" class="md:col-span-2 w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition uppercase tracking-widest text-xs mt-2">Create Account</button>
+            <button type="submit" class="md:col-span-2 w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition uppercase tracking-widest text-xs mt-2 shadow-xl">
+                Create Account
+            </button>
         </form>
     </div>
 </div>
 
-<script>
+<script th:inline="javascript">
     function toggleModal(id, show) {
         const modal = document.getElementById(id);
         if (show) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            // Prevent body scroll when modal is open
+            document.body.style.overflow = 'hidden';
         } else {
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
         }
     }
+
+    // Auto-open logic after page reload
+    window.addEventListener('DOMContentLoaded', () => {
+        /* Capture Thymeleaf variables safely */
+        const errorMsg = [[${error}]];
+        const successMsg = [[${msg}]];
+
+        // Case 1: If email was not found, reopen the forgot modal
+        if (errorMsg && errorMsg.includes("associated with that email")) {
+            toggleModal('forgotModal', true);
+        }
+
+        // Case 2: If the reset email was successfully sent, reopen to show the success message
+        if (successMsg && successMsg.includes("link has been sent")) {
+            toggleModal('forgotModal', true);
+        }
+    });
 </script>
 </body>
 </html>
