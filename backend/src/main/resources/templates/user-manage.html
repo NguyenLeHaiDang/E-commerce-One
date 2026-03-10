@@ -107,6 +107,34 @@
     </header>
 
     <div class="flex-1 overflow-y-auto p-10 custom-scroll">
+        <div class="mb-8 flex flex-wrap gap-4 items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+                <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <input type="text" id="userSearch" onkeyup="filterUsers()"
+                       placeholder="Search by name, email or phone..."
+                       class="w-full bg-white border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition shadow-sm">
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <select id="filterRole" onchange="filterUsers()"
+                        class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                    <option value="">All Roles</option>
+                    <option value="ADMIN">Admin Only</option>
+                    <option value="CUSTOMER">Customer Only</option>
+                </select>
+
+                <select id="filterStatus" onchange="filterUsers()"
+                        class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+                <button onclick="resetUserFilters()" class="text-gray-400 hover:text-amber-600 transition p-2">
+                    <i class="fas fa-redo-alt text-xs"></i>
+                </button>
+            </div>
+        </div>
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
             <table class="w-full text-left border-collapse">
                 <thead
@@ -266,56 +294,7 @@
         </form>
     </div>
 </div>
-<script>
-    const modal = document.getElementById('userModal');
-    const form = document.getElementById('userForm');
-
-    // Logic for New User
-    function openUserModal(role) {
-        form.reset();
-        document.getElementById('userId').value = "";
-        document.getElementById('userRole').value = role;
-        document.getElementById('modalTitle').innerText = `New ${role}`;
-        document.getElementById('passLabel').innerText = "Password";
-        document.getElementById('fPassword').required = true;
-        modal.classList.remove('hidden');
-    }
-
-    // Logic for Editing User
-    function editUser(btn) {
-        const data = btn.dataset;
-        document.getElementById('userId').value = data.id;
-        document.getElementById('userRole').value = data.role;
-        document.getElementById('fName').value = data.name;
-        document.getElementById('fEmail').value = data.email;
-        document.getElementById('fPhone').value = data.phone;
-
-        document.getElementById('modalTitle').innerText = `Edit ${data.role}`;
-        document.getElementById('passLabel').innerText = "Password (Leave blank to keep current)";
-        document.getElementById('fPassword').required = false;
-
-        modal.classList.remove('hidden');
-    }
-
-    function closeModal() {
-        modal.classList.add('hidden');
-    }
-
-    // Async status toggle
-    async function toggleUserStatus(id, isEnabled) {
-        try {
-            const response = await fetch(`/admin/api/users/${id}/toggle?status=${isEnabled}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
-            });
-            if (!response.ok) throw new Error("Server Error");
-            console.log(`User ${id} updated.`);
-        } catch (error) {
-            alert("Failed to update status.");
-            window.location.reload(); // Revert UI if sync fails
-        }
-    }
-</script>
+<script th:src="@{/js/user-manage.js}"></script>
 </body>
 
 </html>

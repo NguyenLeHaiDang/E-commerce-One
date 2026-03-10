@@ -125,14 +125,43 @@
     </header>
 
     <div class="flex-1 overflow-y-auto p-10 custom-scroll">
+        <div class="px-10 mb-6 flex flex-wrap gap-4 items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+                <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <input type="text" id="horseSearch" onkeyup="filterHorses()"
+                       placeholder="Search by name, breed or ID..."
+                       class="w-full bg-white border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition shadow-sm">
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <select id="filterBreed" onchange="filterHorses()"
+                        class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                    <option value="">All Breeds</option>
+                    <option value="Arabian">Arabian</option>
+                    <option value="Thoroughbred">Thoroughbred</option>
+                    <option value="Friesian">Friesian</option>
+                    <option value="Clydesdale">Clydesdale</option>
+                </select>
+
+                <select id="filterStatus" onchange="filterHorses()"
+                        class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                    <option value="">All Status</option>
+                    <option value="Available">Available</option>
+                    <option value="Sold">Sold</option>
+                    <option value="Pending">Pending</option>
+                </select>
+
+                <button onclick="resetFilters()" class="text-gray-400 hover:text-amber-600 transition p-2">
+                    <i class="fas fa-redo-alt text-xs"></i>
+                </button>
+            </div>
+        </div>
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
             <table class="w-full text-left border-collapse">
-                <thead
-                        class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
+                <thead class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
                 <tr>
                     <th class="px-8 py-5">Horse & Identity</th>
-                    <th class="px-8 py-5">Breed / Age</th>
-                    <th class="px-8 py-5">Price</th>
+                    <th class="px-8 py-5">Breed / Gender</th> <th class="px-8 py-5">Specs (H/Color)</th> <th class="px-8 py-5">Price</th>
                     <th class="px-8 py-5">Location</th>
                     <th class="px-8 py-5 text-right">Actions</th>
                 </tr>
@@ -141,34 +170,34 @@
                 <tr class="hover:bg-slate-50 transition">
                     <td class="px-8 py-6 flex items-center space-x-4">
                         <div class="w-14 h-14 bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
-                            <img src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=150"
-                                 class="w-full h-full object-cover">
+                            <img src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=150" class="w-full h-full object-cover">
                         </div>
                         <div>
                             <p class="font-black text-slate-800">Thunder</p>
-                            <span
-                                    class="px-2 py-0.5 bg-green-100 text-green-600 rounded text-[9px] font-black uppercase">Available</span>
+                            <span class="px-2 py-0.5 bg-green-100 text-green-600 rounded text-[9px] font-black uppercase">Available</span>
                         </div>
                     </td>
                     <td class="px-8 py-6">
                         <p class="font-bold text-slate-700">Arabian</p>
-                        <p class="text-xs text-gray-400">5 Years Old</p>
+                        <p class="text-[10px] text-amber-600 font-black uppercase tracking-tighter">Stallion • 5 Yrs</p>
                     </td>
                     <td class="px-8 py-6">
-                        <p class="font-black text-amber-600">$12,000.00</p>
+                        <p class="font-bold text-slate-600">1.60m</p>
+                        <p class="text-xs text-gray-400">Midnight Black</p>
+                    </td>
+                    <td class="px-8 py-6">
+                        <p class="font-black text-slate-900">$12,000.00</p>
                     </td>
                     <td class="px-8 py-6">
                         <p class="font-bold text-slate-600 italic">Stable A</p>
+                        <p class="text-[9px] text-gray-400 uppercase">North Wing</p>
                     </td>
                     <td class="px-8 py-6 text-right">
                         <div class="flex justify-end space-x-2">
-                            <button
-                                    onclick="openEditModal({id: 1, name: 'Thunder', breed_id: 1, gender_id: 1, age: 5, height: 1.60, color: 'Black', price: 12000, stable_id: 1, description: 'Excellent endurance.'})"
-                                    class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-500 hover:text-white transition">
+                            <button onclick="openEditModal({...})" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-500 hover:text-white transition">
                                 <i class="fas fa-pen-nib"></i>
                             </button>
-                            <button
-                                    class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-red-500 hover:text-white transition">
+                            <button class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-red-500 hover:text-white transition">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -307,73 +336,7 @@
     </div>
 </div>
 
-<script>
-    const modal = document.getElementById('horseModal');
-    const horseForm = document.getElementById('horseForm');
-    const modalTitle = document.getElementById('modalTitle');
-    const submitBtn = document.getElementById('submitBtn');
-
-    function toggleModal() {
-        modal.classList.toggle('hidden');
-    }
-
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function () {
-            const output = document.getElementById('image-preview');
-            const placeholder = document.getElementById('preview-placeholder');
-            output.src = reader.result;
-            output.classList.remove('hidden');
-            placeholder.classList.add('hidden');
-        }
-        if (event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
-    }
-
-    function openCreateModal() {
-        horseForm.reset();
-        document.querySelector('[name="id"]').value = "";
-        document.getElementById('status_id_hidden').value = "1"; // Auto-Available
-
-        modalTitle.innerText = "Register New Steed";
-        submitBtn.innerText = "Commit to Registry";
-        submitBtn.classList.remove('bg-amber-600');
-        submitBtn.classList.add('bg-slate-900');
-
-        // Reset Preview
-        document.getElementById('image-preview').classList.add('hidden');
-        document.getElementById('preview-placeholder').classList.remove('hidden');
-
-        toggleModal();
-    }
-
-    function openEditModal(data) {
-        modalTitle.innerText = "Modify Horse Profile";
-        submitBtn.innerText = "Update Records";
-        submitBtn.classList.remove('bg-slate-900');
-        submitBtn.classList.add('bg-amber-600');
-
-        // Populate Form Fields
-        Object.keys(data).forEach(key => {
-            const input = horseForm.querySelector(`[name="${key}"]`);
-            if (input) input.value = data[key];
-        });
-
-        toggleModal();
-    }
-
-    horseForm.onsubmit = function (e) {
-        e.preventDefault();
-        const formData = new FormData(horseForm);
-        const id = formData.get('id');
-
-        // Check for file existence or use placeholder
-        const status = id ? "Updated" : "Created";
-        console.log(`${status} horse data:`, Object.fromEntries(formData));
-
-        alert(`Success: Horse profile ${status.toLowerCase()} successfully.`);
-        toggleModal();
-    };
-</script>
+<script th:src="@{/js/horse-manage.js}"></script>
 </body>
 
 </html>
