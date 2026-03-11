@@ -10,41 +10,41 @@ Thumbs.db
 
 .env.local
 
-# --- [ BACKEND - JAVA SPRING BOOT ] ---
+# --- [ project - JAVA SPRING BOOT ] ---
 
 # Build và các file tạm của Maven/Gradle
 
-backend/target/
+project/target/
 
-backend/build/
+project/build/
 
-backend/.gradle/
+project/.gradle/
 
-backend/bin/
+project/bin/
 
 # IDE (IntelliJ, VS Code, Eclipse)
 
-backend/.idea/
+project/.idea/
 
-backend/*.iws
+project/*.iws
 
-backend/*.iml
+project/*.iml
 
-backend/*.ipr
+project/*.ipr
 
-backend/.classpath
+project/.classpath
 
-backend/.project
+project/.project
 
-backend/.settings/
+project/.settings/
 
-backend/.vscode/
+project/.vscode/
 
 # Database tạm thời (nếu dùng H2)
 
-backend/*.mv.db
+project/*.mv.db
 
-backend/*.trace.db
+project/*.trace.db
 
 # --- [ FRONTEND - HTML/JS/BOOTSTRAP ] ---
 
