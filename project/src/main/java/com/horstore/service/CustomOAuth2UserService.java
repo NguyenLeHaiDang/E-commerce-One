@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -27,60 +28,58 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     public OAuth2User loadUser(OAuth2UserRequest userRequest) {
         OAuth2User oAuth2User = super.loadUser(userRequest);
 
-        // Lấy tên provider (google hoặc facebook)
         String registrationId = userRequest.getClientRegistration().getRegistrationId();
-
         String providerIdKey = registrationId.equalsIgnoreCase("google") ? "sub" : "id";
         String providerId = oAuth2User.getAttribute(providerIdKey);
 
         String email = oAuth2User.getAttribute("email");
         String name = oAuth2User.getAttribute("name");
 
-        // Nếu providerId vẫn null (trường hợp hy hữu), dừng lại để tránh lỗi query IS NULL
         if (providerId == null) {
             throw new RuntimeException("Could not find Provider ID from " + registrationId);
         }
 
-        // 1. Tìm hoặc tạo mới User dựa trên ProviderID
+        // 1. Find or Auto-register Social User
         User user = userRepository.findByProviderId(providerId)
                 .orElseGet(() -> {
-                    // Nếu không thấy ID, có thể check thử email xem user đã đăng ký form thường chưa
+                    // Check if a local account already exists with this email
                     return userRepository.findByEmail(email != null ? email : "")
                             .map(existingUser -> {
-                                // Link tài khoản thường với Social ID
                                 existingUser.setProviderId(providerId);
                                 existingUser.setAuthProvider(registrationId.toUpperCase());
                                 return userRepository.save(existingUser);
                             })
                             .orElseGet(() -> {
-                                // Tạo user hoàn toàn mới
+                                // Create brand new Social User
                                 User newUser = new User();
-                                newUser.setEmail(email); // Lưu ý: Facebook có thể không trả về email nếu dùng SĐT
+                                newUser.setEmail(email);
                                 newUser.setFullName(name);
                                 newUser.setProviderId(providerId);
                                 newUser.setAuthProvider(registrationId.toUpperCase());
                                 newUser.setIsActive(true);
-                                newUser.setPassword(""); // Social login không cần pass, nhưng vì password trong db để not null, so
+                                newUser.setPassword("{noop}social_login_no_password"); // Safe placeholder
 
-                                Role customerRole = roleRepository.findByRoleName("CUSTOMER")
-                                        .orElseThrow(() -> new RuntimeException("Error: Role CUSTOMER not found!"));
+                                // FIX: Updated to find "ROLE_CUSTOMER" to match your DB update
+                                Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER")
+                                        .orElseThrow(() -> new RuntimeException("Error: Role ROLE_CUSTOMER not found!"));
+
+                                // Ensure roles set is initialized
+                                if (newUser.getRoles() == null) newUser.setRoles(new HashSet<>());
                                 newUser.getRoles().add(customerRole);
+
                                 return userRepository.save(newUser);
                             });
                 });
 
-        // 2. Map Roles sang Authorities
+        // 2. Map Roles to Authorities (Ensures ROLE_ prefix is present)
         Set<SimpleGrantedAuthority> authorities = user.getRoles().stream()
                 .map(role -> {
                     String roleName = role.getRoleName();
-                    if (!roleName.startsWith("ROLE_")) roleName = "ROLE_" + roleName;
-                    return new SimpleGrantedAuthority(roleName);
+                    return new SimpleGrantedAuthority(roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName);
                 })
                 .collect(Collectors.toSet());
 
-        // 3. Trả về DefaultOAuth2User
-        // "email" là attribute name để Spring định danh user (phải tồn tại trong oAuth2User.getAttributes())
-        // Nếu Facebook ko có email, bạn có thể dùng "id" hoặc "name"
+        // 3. Determine identify attribute (email is preferred for Google)
         String userNameAttributeName = oAuth2User.getAttributes().containsKey("email") ? "email" : providerIdKey;
 
         return new DefaultOAuth2User(

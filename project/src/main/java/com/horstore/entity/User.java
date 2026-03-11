@@ -30,7 +30,7 @@ public class User {
     private String phone;
     private String address;
 
-    @Column(name = "isActive") // Đảm bảo khớp với DB
+    @Column(name = "isActive")
     private Boolean isActive = true;
 
     @Column(name = "created_at")
@@ -41,6 +41,12 @@ public class User {
 
     @Column(name = "AuthProvider")
     private String authProvider;
+
+    @Column(name = "verification_code", length = 64)
+    private String verificationCode;
+
+    @Column(name = "reset_token", length = 64)
+    private String resetToken;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
