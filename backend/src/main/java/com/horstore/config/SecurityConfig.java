@@ -50,7 +50,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // This is the modern way to wire your Service and Encoder without manual setters
     @Bean
     public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
         AuthenticationManagerBuilder authenticationManagerBuilder =
