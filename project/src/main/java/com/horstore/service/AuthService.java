@@ -21,30 +21,29 @@ public class AuthService {
 
     @Transactional
     public void register(UserRegistrationDto req) {
-        // 1. Validation: Unique Email
+        // 1. Unique Email Check
         if (userRepository.findByEmail(req.getEmail()).isPresent()) {
-            throw new RuntimeException("This email is already registered.");
+            throw new RuntimeException("This email is already associated with an account.");
         }
 
-        // 2. Validation: Password Strength (>6 chars, 1 number, 1 capital letter)
+        // 2. Password Complexity Check (>6 chars, 1 Number, 1 Uppercase)
         String password = req.getPassword();
-        String passwordRegex = "^(?=.*[A-Z])(?=.*\\d).{7,}$";
-        if (!password.matches(passwordRegex)) {
-            throw new RuntimeException("Password must be at least 7 characters, include 1 number and 1 capital letter.");
+        if (password == null || !password.matches("^(?=.*[A-Z])(?=.*\\d).{7,}$")) {
+            throw new RuntimeException("Password must be at least 7 characters, include 1 uppercase letter and 1 number.");
         }
 
-        // 3. Mapping and Saving
+        // 3. Mapping
         User user = new User();
         user.setFullName(req.getFullName());
         user.setEmail(req.getEmail());
         user.setPhone(req.getPhone());
         user.setAddress(req.getAddress());
         user.setIsActive(true);
-        user.setPassword(passwordEncoder.encode(password));
         user.setAuthProvider("local");
+        user.setPassword(passwordEncoder.encode(password));
 
         Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER")
-                .orElseThrow(() -> new RuntimeException("Error: ROLE_CUSTOMER not found."));
+                .orElseThrow(() -> new RuntimeException("Error: Default Role not found."));
 
         if (user.getRoles() == null) user.setRoles(new HashSet<>());
         user.getRoles().add(customerRole);
@@ -52,6 +51,7 @@ public class AuthService {
         userRepository.save(user);
     }
 
+    @Transactional
     public void updatePassword(String email, String newPassword) {
         userRepository.findByEmail(email).ifPresent(user -> {
             user.setPassword(passwordEncoder.encode(newPassword));
