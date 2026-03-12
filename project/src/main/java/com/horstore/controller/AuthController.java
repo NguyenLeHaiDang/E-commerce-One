@@ -18,13 +18,26 @@ public class AuthController {
     @Autowired private UserRepository userRepository;
     @Autowired private EmailService emailService;
 
+    // Fast Check API for Frontend
+    @GetMapping("/api/auth/check-email")
+    @ResponseBody
+    public boolean checkEmailExists(@RequestParam String email) {
+        return userRepository.findByEmail(email).isPresent();
+    }
+
     @PostMapping("/register")
     public String handleRegister(@ModelAttribute UserRegistrationDto req, Model model) {
         try {
             authService.register(req);
             return "redirect:/login?success";
         } catch (Exception e) {
-            model.addAttribute("error", "Registration failed: " + e.getMessage());
+            // "regError" is for the registration modal
+            model.addAttribute("regError", e.getMessage());
+            model.addAttribute("showReg", true);
+
+            // Pass the request object back as "regData"
+            model.addAttribute("regData", req);
+
             return "login";
         }
     }
@@ -87,9 +100,12 @@ public class AuthController {
             authService.updatePassword(user.getEmail(), newPassword);
             user.setResetToken(null); // Invalidate token after successful use
             userRepository.save(user);
-            model.addAttribute("msg", "Your password has been updated successfully. Please sign in.");
-            return "redirect:/login";
+
+            // Use redirect with a parameter so the HTML can detect it
+            return "redirect:/login?resetSuccess";
         }
+
+        // If token is invalid, we stay on login and show the error via model
         model.addAttribute("error", "The reset token is invalid.");
         return "login";
     }
