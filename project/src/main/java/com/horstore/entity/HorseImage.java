@@ -16,6 +16,7 @@ public class HorseImage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "image_url")
     private String imageUrl;
 
     @Column(name = "created_at")

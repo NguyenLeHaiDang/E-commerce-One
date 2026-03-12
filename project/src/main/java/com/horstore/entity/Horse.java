@@ -3,6 +3,7 @@ package com.horstore.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "Horses")
@@ -54,4 +55,7 @@ public class Horse {
     @ManyToOne
     @JoinColumn(name = "stable_id")
     private Stable stable;
+
+    @OneToMany(mappedBy = "horse", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<HorseImage> images;
 }

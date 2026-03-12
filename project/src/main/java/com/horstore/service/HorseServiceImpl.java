@@ -16,7 +16,7 @@ public class HorseServiceImpl implements HorseService {
 
     @Override
     public List<Horse> getAllHorses() {
-        return horseRepository.findAll();
+        return horseRepository.findAllWithImages();
     }
 
     @Override
