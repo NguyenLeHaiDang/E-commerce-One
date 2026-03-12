@@ -1,5 +1,8 @@
 package com.horstore.controller;
 
+import com.horstore.dto.DashboardStatsDto;
+import com.horstore.service.DashboardService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/admin")
+@RequiredArgsConstructor
 public class AdminController {
+    private final DashboardService dashboardService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, Authentication authentication) {
@@ -22,6 +27,13 @@ public class AdminController {
                 ? username.substring(0, 2).toUpperCase()
                 : "AD";
         model.addAttribute("initials", initials);
+        // Lấy dữ liệu thống kê dashboard
+        DashboardStatsDto stats = dashboardService.getDashboardStats();
+
+        model.addAttribute("totalHorses", stats.getTotalHorses());
+        model.addAttribute("revenue", stats.getTotalRevenue());
+        model.addAttribute("totalBookings", stats.getTotalBookings());
+        model.addAttribute("totalLeads", stats.getTotalLeads());
 
         // Ensure this file exists at: src/main/resources/templates/admin-dashboard.html
         return "admin-dashboard";
