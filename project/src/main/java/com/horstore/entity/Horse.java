@@ -1,0 +1,57 @@
+package com.horstore.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "Horses")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Horse {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private Integer age;
+
+    private String color;
+
+    private Double height;
+
+    private Double price;
+
+    private String description;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @ManyToOne
+    @JoinColumn(name = "breed_id")
+    private HorseBreed breed;
+
+    @ManyToOne
+    @JoinColumn(name = "gender_id")
+    private HorseGender gender;
+
+    @ManyToOne
+    @JoinColumn(name = "discipline_id")
+    private HorseDiscipline discipline;
+
+    @ManyToOne
+    @JoinColumn(name = "type_id")
+    private HorseType type;
+
+    @ManyToOne
+    @JoinColumn(name = "status_id")
+    private HorseStatus status;
+
+    @ManyToOne
+    @JoinColumn(name = "stable_id")
+    private Stable stable;
+}
