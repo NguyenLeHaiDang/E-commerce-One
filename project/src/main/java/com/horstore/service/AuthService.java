@@ -1,10 +1,10 @@
 package com.horstore.service;
 
-import com.horstore.entity.User;
-import com.horstore.entity.Role;
-import com.horstore.repository.UserRepository;
-import com.horstore.repository.RoleRepository;
 import com.horstore.dto.UserRegistrationDto;
+import com.horstore.entity.Role;
+import com.horstore.entity.User;
+import com.horstore.repository.RoleRepository;
+import com.horstore.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,13 +21,26 @@ public class AuthService {
 
     @Transactional
     public void register(UserRegistrationDto req) {
+        // 1. Validation: Unique Email
+        if (userRepository.findByEmail(req.getEmail()).isPresent()) {
+            throw new RuntimeException("This email is already registered.");
+        }
+
+        // 2. Validation: Password Strength (>6 chars, 1 number, 1 capital letter)
+        String password = req.getPassword();
+        String passwordRegex = "^(?=.*[A-Z])(?=.*\\d).{7,}$";
+        if (!password.matches(passwordRegex)) {
+            throw new RuntimeException("Password must be at least 7 characters, include 1 number and 1 capital letter.");
+        }
+
+        // 3. Mapping and Saving
         User user = new User();
         user.setFullName(req.getFullName());
         user.setEmail(req.getEmail());
         user.setPhone(req.getPhone());
         user.setAddress(req.getAddress());
         user.setIsActive(true);
-        user.setPassword(passwordEncoder.encode(req.getPassword()));
+        user.setPassword(passwordEncoder.encode(password));
         user.setAuthProvider("local");
 
         Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER")
@@ -39,13 +52,6 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    // FIX: Add this method to verify passwords
-    public boolean checkPassword(String plainPassword, String hashedPassword) {
-        return passwordEncoder.matches(plainPassword, hashedPassword);
-    }
-
-    // FIX: Add this method to update passwords
-    @Transactional
     public void updatePassword(String email, String newPassword) {
         userRepository.findByEmail(email).ifPresent(user -> {
             user.setPassword(passwordEncoder.encode(newPassword));

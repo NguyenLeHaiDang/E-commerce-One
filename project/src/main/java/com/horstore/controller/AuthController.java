@@ -24,7 +24,13 @@ public class AuthController {
             authService.register(req);
             return "redirect:/login?success";
         } catch (Exception e) {
-            model.addAttribute("error", "Registration failed: " + e.getMessage());
+            // "regError" is for the registration modal
+            model.addAttribute("regError", e.getMessage());
+            model.addAttribute("showReg", true);
+
+            // Pass the request object back as "regData"
+            model.addAttribute("regData", req);
+
             return "login";
         }
     }
