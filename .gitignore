@@ -10,9 +10,9 @@ Thumbs.db
 
 .env.local
 
-# --- [ BACKEND - JAVA SPRING BOOT ] ---
+# --- [ project - JAVA SPRING BOOT ] ---
 
-# Build và các file t?m c?a Maven/Gradle
+# Build vï¿½ cï¿½c file t?m c?a Maven/Gradle
 
 project/target/
 
@@ -40,7 +40,7 @@ project/.settings/
 
 project/.vscode/
 
-# Database t?m th?i (n?u dùng H2)
+# Database t?m th?i (n?u dï¿½ng H2)
 
 project/*.mv.db
 
@@ -48,7 +48,15 @@ project/*.trace.db
 
 # --- [ FRONTEND - HTML/JS/BOOTSTRAP ] ---
 
-# N?u b?n dùng npm/yarn ?? qu?n lý Bootstrap/JS
+# N?u b?n dï¿½ng npm/yarn ?? qu?n lï¿½ Bootstrap/JS
 
 
-# Các file sinh ra t? trình duy?t ho?c tool build
+frontend/dist/
+
+frontend/.vscode/
+
+# CÃ¡c file sinh ra tá»« trÃ¬nh duyá»‡t hoáº·c tool build
+
+frontend/.sass-cache/
+
+frontend/connect.lock
