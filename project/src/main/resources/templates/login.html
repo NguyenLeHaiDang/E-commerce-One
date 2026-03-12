@@ -8,10 +8,18 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
     <style>
-        /* Custom scrollbar for the registration modal */
         .modal-scroll::-webkit-scrollbar { width: 5px; }
         .modal-scroll::-webkit-scrollbar-track { background: transparent; }
         .modal-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .input-transition { @apply transition-all duration-300 ease-in-out; }
+
+        /* Shake animation for validation errors */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
     </style>
 </head>
 <body class="bg-slate-900 min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
@@ -33,13 +41,16 @@
     <div th:if="${param.error}" class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-xs font-bold rounded-xl">
         <i class="fas fa-exclamation-circle mr-2"></i> Invalid credentials.
     </div>
+
     <div th:if="${param.success}" class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-xs font-bold rounded-xl">
         <i class="fas fa-check-circle mr-2"></i> Registration successful! Please login.
     </div>
-    <div th:if="${msg != null && !msg.contains('link has been sent')}"
-         class="mb-6 p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-700 text-xs font-bold rounded-xl"
-         th:text="${msg}">
+
+    <div th:if="${param.resetSuccess}" class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 text-xs font-bold rounded-xl">
+        <i class="fas fa-shield-check mr-2"></i> Password updated successfully! Please log in.
     </div>
+
+    <div th:if="${msg != null && !msg.contains('link has been sent')}" class="mb-6 p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-700 text-xs font-bold rounded-xl" th:text="${msg}"></div>
 
     <form th:action="@{/login}" method="post" class="space-y-5">
         <div class="relative">
@@ -50,7 +61,7 @@
         <div class="relative">
             <i class="fas fa-lock absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
             <input type="password" name="password" id="loginPassword" required class="w-full pl-14 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all text-sm font-medium" placeholder="Password">
-            <button type="button" onclick="togglePassword('loginPassword', this)" class="absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
+            <button type="button" onclick="togglePass('loginPassword', this)" class="absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
                 <i class="fas fa-eye text-sm"></i>
             </button>
         </div>
@@ -100,13 +111,11 @@
             <h3 class="text-xl font-black text-slate-800 uppercase italic tracking-tight">Reset Password</h3>
         </div>
 
-        <div th:if="${error != null && error.contains('associated with that email')}"
-             class="mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
+        <div th:if="${error != null && error.contains('associated with that email')}" class="mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
             <i class="fas fa-exclamation-triangle mr-1"></i> <span th:text="${error}"></span>
         </div>
 
-        <div th:if="${msg != null && msg.contains('link has been sent')}"
-             class="mb-4 p-3 bg-green-50 border-l-4 border-green-500 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
+        <div th:if="${msg != null && msg.contains('link has been sent')}" class="mb-4 p-3 bg-green-50 border-l-4 border-green-500 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
             <i class="fas fa-paper-plane mr-1"></i> <span th:text="${msg}"></span>
         </div>
 
@@ -130,44 +139,39 @@
             <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-2">Create your elite account</p>
         </div>
 
-        <div th:if="${regError != null}"
-             class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-[10px] font-bold uppercase tracking-wider rounded-xl">
+        <div id="regJsError" class="hidden mb-6 p-4 bg-orange-50 border-l-4 border-orange-500 text-orange-700 text-[10px] font-bold uppercase rounded-xl">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            <span id="regErrorText"></span>
+        </div>
+
+        <div th:if="${regError != null}" class="mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-[10px] font-bold uppercase rounded-xl">
             <i class="fas fa-exclamation-triangle mr-1"></i> <span th:text="${regError}"></span>
         </div>
 
-        <form th:action="@{/register}" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <input type="text" name="fullName"
-                   th:value="${regData?.fullName}"
-                   required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Full Name">
-
-            <input type="email" name="email"
-                   th:value="${regData?.email}"
-                   required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Email">
+        <form th:action="@{/register}" method="post" id="registrationForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" name="fullName" th:value="${regData?.fullName}" required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Full Name">
 
             <div class="relative">
-                <input type="password" name="password" id="regPassword" required
-                       class="w-full px-6 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Password">
-                <button type="button" onclick="togglePassword('regPassword', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
-                    <i class="fas fa-eye text-sm"></i>
+                <input type="email" name="email" id="regEmail" th:value="${regData?.email}" required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Email">
+                <span id="emailCheckIcon" class="absolute right-4 top-1/2 -translate-y-1/2 hidden"></span>
+            </div>
+
+            <div class="relative">
+                <input type="password" name="password" id="regPassword" required class="w-full px-6 pr-12 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm transition-all" placeholder="Password">
+                <button type="button" onclick="togglePass('regPassword', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
+                    <i class="fas fa-eye"></i>
                 </button>
             </div>
 
             <div class="relative">
-                <input type="password" id="confirmPassword" required
-                       class="w-full px-6 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Confirm Password">
-                <button type="button" onclick="togglePassword('confirmPassword', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
-                    <i class="fas fa-eye text-sm"></i>
+                <input type="password" id="confirmPassword" required class="w-full px-6 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Confirm Password">
+                <button type="button" onclick="togglePass('confirmPassword', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
+                    <i class="fas fa-eye"></i>
                 </button>
             </div>
 
-            <input type="text" name="phone"
-                   th:value="${regData?.phone}"
-                   class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Phone Number">
-
-            <input type="text" name="address"
-                   th:value="${regData?.address}"
-                   class="md:col-span-2 w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Full Address">
+            <input type="text" name="phone" th:value="${regData?.phone}" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Phone">
+            <input type="text" name="address" th:value="${regData?.address}" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Address">
 
             <button type="submit" class="md:col-span-2 w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition uppercase tracking-widest text-xs mt-2 shadow-xl">
                 Create Account
@@ -177,7 +181,6 @@
 </div>
 
 <script th:inline="javascript">
-    // --- Modal Logic ---
     function toggleModal(id, show) {
         const modal = document.getElementById(id);
         if (!modal) return;
@@ -189,56 +192,90 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = 'auto';
+            const errBox = document.getElementById('regJsError');
+            if(errBox) errBox.classList.add('hidden');
         }
     }
 
-    // --- Password Toggle Logic ---
-    function togglePassword(inputId, btn) {
-        const input = document.getElementById(inputId);
+    function togglePass(id, btn) {
+        const input = document.getElementById(id);
         const icon = btn.querySelector('i');
-
-        if (input.type === "password") {
-            input.type = "text";
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
         } else {
-            input.type = "password";
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
         }
     }
 
-    // --- Page Load Auto-Open Logic ---
-    window.addEventListener('DOMContentLoaded', () => {
-        const errorMsg = [[${error}]];
-        const successMsg = [[${msg}]];
-        const showReg = [[${showReg != null ? showReg : false}]]; // From Controller
-
-        // 1. Reopen Registration Modal if error occurred there
-        if (showReg) {
-            toggleModal('regModal', true);
+    document.getElementById('regEmail').addEventListener('blur', async function() {
+        const icon = document.getElementById('emailCheckIcon');
+        if (!this.value) {
+            icon.classList.add('hidden');
+            return;
         }
-
-        // 2. Reopen Forgot Modal if email was missing/invalid
-        if (errorMsg && errorMsg.includes("associated with that email")) {
-            toggleModal('forgotModal', true);
-        }
-
-        // 3. Reopen Forgot Modal to show link sent success
-        if (successMsg && successMsg.includes("link has been sent")) {
-            toggleModal('forgotModal', true);
+        try {
+            const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(this.value)}`);
+            const exists = await res.json();
+            icon.className = `absolute right-4 top-1/2 -translate-y-1/2 fas ${exists ? 'fa-times-circle text-red-500' : 'fa-check-circle text-emerald-500'}`;
+            icon.classList.remove('hidden');
+            this.style.borderColor = exists ? '#ef4444' : '#10b981';
+        } catch (err) {
+            console.error("Email check failed", err);
         }
     });
 
-    // --- Quick Password Match Check (Client Side) ---
-    const regForm = document.querySelector('#regModal form');
-    regForm.addEventListener('submit', (e) => {
+    document.getElementById('regPassword').addEventListener('input', function() {
+        const regex = /^(?=.*[A-Z])(?=.*\d).{7,}$/;
+        if (this.value.length === 0) {
+            this.style.borderColor = '#f1f5f9';
+        } else {
+            this.style.borderColor = regex.test(this.value) ? '#10b981' : '#ef4444';
+        }
+    });
+
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
         const pass = document.getElementById('regPassword').value;
         const confirm = document.getElementById('confirmPassword').value;
+        const errorBox = document.getElementById('regJsError');
+        const errorText = document.getElementById('regErrorText');
+        const regex = /^(?=.*[A-Z])(?=.*\d).{7,}$/;
+
+        if (!regex.test(pass)) {
+            e.preventDefault();
+            errorText.innerText = "Password must be at least 7 characters and contain 1 uppercase letter and 1 number.";
+            errorBox.classList.remove('hidden');
+            errorBox.classList.add('animate-shake');
+            setTimeout(() => errorBox.classList.remove('animate-shake'), 400);
+            return;
+        }
 
         if (pass !== confirm) {
             e.preventDefault();
-            alert("Passwords do not match!");
+            errorText.innerText = "Passwords do not match. Please try again.";
+            errorBox.classList.remove('hidden');
+            errorBox.classList.add('animate-shake');
+            setTimeout(() => errorBox.classList.remove('animate-shake'), 400);
+            document.getElementById('confirmPassword').style.borderColor = '#ef4444';
+        } else {
+            errorBox.classList.add('hidden');
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const errorMsg = /*[[${error}]]*/ null;
+        const successMsg = /*[[${msg}]]*/ null;
+        const showReg = /*[[${showReg}]]*/ false;
+
+        if (showReg) {
+            toggleModal('regModal', true);
+        }
+        if (errorMsg && errorMsg.includes("associated with that email")) {
+            toggleModal('forgotModal', true);
+        }
+        if (successMsg && successMsg.includes("link has been sent")) {
+            toggleModal('forgotModal', true);
         }
     });
 </script>
