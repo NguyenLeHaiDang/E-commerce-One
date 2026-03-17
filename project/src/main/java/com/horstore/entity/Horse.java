@@ -2,6 +2,8 @@ package com.horstore.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -56,6 +58,7 @@ public class Horse {
     @JoinColumn(name = "stable_id")
     private Stable stable;
 
+    @BatchSize(size = 10)
     @OneToMany(mappedBy = "horse", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<HorseImage> images;
 }
