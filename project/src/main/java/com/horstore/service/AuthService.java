@@ -1,10 +1,10 @@
 package com.horstore.service;
 
-import com.horstore.entity.User;
-import com.horstore.entity.Role;
-import com.horstore.repository.UserRepository;
-import com.horstore.repository.RoleRepository;
 import com.horstore.dto.UserRegistrationDto;
+import com.horstore.entity.Role;
+import com.horstore.entity.User;
+import com.horstore.repository.RoleRepository;
+import com.horstore.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,17 +21,29 @@ public class AuthService {
 
     @Transactional
     public void register(UserRegistrationDto req) {
+        // 1. Unique Email Check
+        if (userRepository.findByEmail(req.getEmail()).isPresent()) {
+            throw new RuntimeException("This email is already associated with an account.");
+        }
+
+        // 2. Password Complexity Check (>6 chars, 1 Number, 1 Uppercase)
+        String password = req.getPassword();
+        if (password == null || !password.matches("^(?=.*[A-Z])(?=.*\\d).{7,}$")) {
+            throw new RuntimeException("Password must be at least 7 characters, include 1 uppercase letter and 1 number.");
+        }
+
+        // 3. Mapping
         User user = new User();
         user.setFullName(req.getFullName());
         user.setEmail(req.getEmail());
         user.setPhone(req.getPhone());
         user.setAddress(req.getAddress());
         user.setIsActive(true);
-        user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setAuthProvider("local");
+        user.setPassword(passwordEncoder.encode(password));
 
         Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER")
-                .orElseThrow(() -> new RuntimeException("Error: ROLE_CUSTOMER not found."));
+                .orElseThrow(() -> new RuntimeException("Error: Default Role not found."));
 
         if (user.getRoles() == null) user.setRoles(new HashSet<>());
         user.getRoles().add(customerRole);
@@ -39,12 +51,6 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    // FIX: Add this method to verify passwords
-    public boolean checkPassword(String plainPassword, String hashedPassword) {
-        return passwordEncoder.matches(plainPassword, hashedPassword);
-    }
-
-    // FIX: Add this method to update passwords
     @Transactional
     public void updatePassword(String email, String newPassword) {
         userRepository.findByEmail(email).ifPresent(user -> {

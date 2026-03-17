@@ -31,7 +31,13 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/home", "/login", "/register", "/assets/**", "/css/**", "/js/**").permitAll()
+                        .requestMatchers(
+                                "/", "/home", "/home/**", "/login", "/register",
+                                "/forgot-password", "/reset-password",
+                                "/verify", "/verify-otp", "/error",
+                                "/assets/**", "/css/**", "/js/**", "/img/**"
+                        ).permitAll()
+                        .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -50,7 +56,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // This is the modern way to wire your Service and Encoder without manual setters
     @Bean
     public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
         AuthenticationManagerBuilder authenticationManagerBuilder =
