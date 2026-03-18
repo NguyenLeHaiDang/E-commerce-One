@@ -33,9 +33,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/home", "/home/**", "/login", "/register",
-                                "/forgot-password", "/reset-password", "/marketplace",
+                                "/forgot-password", "/reset-password", "/marketplace", "/horse/**",
                                 "/verify", "/verify-otp", "/error",
-                                "/assets/**", "/css/**", "/js/**", "/img/**"
+                                "/assets/**", "/css/**", "/js/**", "/img/**"    
                         ).permitAll()
                         .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()

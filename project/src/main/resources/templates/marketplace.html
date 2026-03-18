@@ -65,15 +65,15 @@
                             class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-500 transition text-sm font-bold">
                     </div>
                     <div>
-                        <label
-                            class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 mb-2 block">Breed</label>
-                        <select id="mkBreed"
-                            class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-500 transition text-sm font-bold appearance-none">
-                            <option value="">All</option>
-                            <option>Arabian</option>
-                            <option>Thoroughbred</option>
-                            <option>Friesian</option>
-                            <option>Clydesdale</option>
+                        <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 mb-2 block">Breed</label>
+                        <select id="mkBreed" name="breedId"
+                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-500 transition text-sm font-bold appearance-none">
+                            <option value="">All Breeds</option>
+                            <option th:each="b : ${breeds}"
+                                    th:value="${b.id}"
+                                    th:text="${b.name}"
+                                    th:selected="${b.id == paramBreed}">
+                            </option>
                         </select>
                     </div>
                     <div>
@@ -111,53 +111,39 @@
             </div>
 
             <div id="mkGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
-                    data-name="Arabian Star" data-breed="Arabian" data-price="12500">
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="@{/assets/default-horse.jpg}"
-                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                            alt="Horse">
-                        <div
-                            class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
-                            <p class="text-amber-600 font-black text-sm">$12,500</p>
-                        </div>
-                    </div>
-                    <div class="p-7 flex-grow">
-                        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1">Arabian</p>
-                        <h3 class="text-xl font-black text-slate-800 leading-tight italic">Arabian Star</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-3">UI preview card</p>
-                    </div>
-                    <div class="px-7 pb-7">
-                        <a href="javascript:void(0)"
-                            class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
-                            Inspect details
-                        </a>
-                    </div>
-                </div>
+                <div th:each="horse : ${horses}"
+                     class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
+                     th:data-name="${horse.name}"
+                     th:data-breed="${horse.breed.name}"
+                     th:data-price="${horse.price}">
 
-                <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
-                    data-name="Royal Andalusian" data-breed="Friesian" data-price="18900">
                     <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="@{/assets/default-horse.jpg}"
-                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                            alt="Horse">
-                        <div
-                            class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
-                            <p class="text-amber-600 font-black text-sm">$18,900</p>
+                        <img th:src="${not #lists.isEmpty(horse.images)} ? @{${horse.images[0].imageUrl}} : @{/assets/default-horse.jpg}"
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                             alt="Horse">
+                        <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
+                            <p class="text-amber-600 font-black text-sm"
+                               th:text="'$' + ${#numbers.formatInteger(horse.price, 0, 'COMMA')}">$0</p>
                         </div>
                     </div>
+
                     <div class="p-7 flex-grow">
-                        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1">Friesian</p>
-                        <h3 class="text-xl font-black text-slate-800 leading-tight italic">Royal Andalusian</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-3">UI preview card</p>
+                        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1"
+                           th:text="${horse.breed.name}">BREED</p>
+                        <h3 class="text-xl font-black text-slate-800 leading-tight italic"
+                            th:text="${horse.name}">Horse Name</h3>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-3"
+                           th:text="${horse.description}">Short description...</p>
                     </div>
+
                     <div class="px-7 pb-7">
-                        <a href="javascript:void(0)"
-                            class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
+                        <a th:href="@{/horse/{id}(id=${horse.id})}"
+                           class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
                             Inspect details
                         </a>
                     </div>
                 </div>
+            </div>
 
                 <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
                     data-name="Midnight Thunder" data-breed="Thoroughbred" data-price="9900">
@@ -244,30 +230,16 @@
         }
 
         function mkApply() {
-            const q = (document.getElementById('mkSearch').value || '').trim().toLowerCase();
-            const breed = document.getElementById('mkBreed').value;
-            const sort = document.getElementById('mkSort').value;
-            const cards = Array.from(document.querySelectorAll('#mkGrid > div'));
+    const keyword = document.getElementById('mkSearch').value;
+    const breedId = document.getElementById('mkBreed').value;
+    // You can add price filter here if you add a price input to the UI
 
-            cards.forEach(el => {
-                const name = (el.getAttribute('data-name') || '').toLowerCase();
-                const b = el.getAttribute('data-breed') || '';
-                const match = (q === '' || name.includes(q)) && (breed === '' || b === breed);
-                el.classList.toggle('hidden', !match);
-            });
+    let url = '/marketplace?';
+    if(keyword) url += 'keyword=' + encodeURIComponent(keyword) + '&';
+    if(breedId) url += 'breedId=' + breedId + '&';
 
-            const visible = mkVisibleCards();
-            visible.sort((a, b) => {
-                const pa = Number(a.getAttribute('data-price') || 0);
-                const pb = Number(b.getAttribute('data-price') || 0);
-                if (sort === 'priceAsc') return pa - pb;
-                if (sort === 'priceDesc') return pb - pa;
-                return 0;
-            });
-            const grid = document.getElementById('mkGrid');
-            visible.forEach(el => grid.appendChild(el));
-            mkUpdateCount();
-        }
+    window.location.href = url;
+}
 
         window.addEventListener('DOMContentLoaded', mkUpdateCount);
     </script>
