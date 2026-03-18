@@ -1,15 +1,15 @@
 package com.horstore.service;
 
-import com.horstore.entity.Horse;
+import com.horstore.dto.HorseDto;
 import java.util.List;
 
 public interface HorseService {
 
-    List<Horse> getAllHorses();
+    List<HorseDto> getAllHorseDtos();
 
-    Horse getHorseById(Long id);
+    HorseDto create(HorseDto dto);
 
-    Horse saveHorse(Horse horse);
+    HorseDto update(Long id, HorseDto dto);
 
     void deleteHorse(Long id);
 

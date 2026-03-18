@@ -1,7 +1,9 @@
 package com.horstore.controller;
 
 import com.horstore.dto.DashboardStatsDto;
+import com.horstore.dto.HorseDto;
 import com.horstore.entity.Horse;
+import com.horstore.repository.*;
 import com.horstore.service.DashboardService;
 import com.horstore.service.HorseService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,12 @@ public class AdminController {
 
     private final HorseService horseService;
     private final DashboardService dashboardService;
+    private final HorseBreedRepository breedRepository;
+    private final HorseGenderRepository genderRepository;
+    private final HorseDisciplineRepository disciplineRepository;
+    private final HorseTypeRepository typeRepository;
+    private final StableRepository stableRepository;
+    private final HorseStatusRepository statusRepository;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, Authentication authentication) {
@@ -46,10 +54,14 @@ public class AdminController {
 
     @GetMapping("/horses")
     public String manageHorses(Model model) {
-        // Fetch from horseService.getAllHorses()
-        List<Horse> horses = horseService.getAllHorses();
 
-        model.addAttribute("horses", horses);
+        // Lấy dữ liệu từ DB và ném sang giao diện Thymeleaf
+        model.addAttribute("breeds", breedRepository.findAll());
+        model.addAttribute("genders", genderRepository.findAll());
+        model.addAttribute("disciplines", disciplineRepository.findAll());
+        model.addAttribute("types", typeRepository.findAll());
+        model.addAttribute("stables", stableRepository.findAll());
+        model.addAttribute("statuses", statusRepository.findAll());
         return "horse-manage";
     }
 
@@ -57,29 +69,5 @@ public class AdminController {
     public String manageUsers(Model model) {
         // In the future, fetch from userService.findAll()
         return "user-manage";
-    }
-
-    @PostMapping("/horses/create")
-    public String createHorse(@ModelAttribute Horse horse) {
-
-        horseService.saveHorse(horse);
-
-        return "redirect:/admin/horses";
-    }
-
-    @PostMapping("/horses/update")
-    public String updateHorse(@ModelAttribute Horse horse) {
-
-        horseService.saveHorse(horse);
-
-        return "redirect:/admin/horses";
-    }
-
-    @PostMapping("/horses/delete/{id}")
-    public String deleteHorse(@PathVariable Long id) {
-
-        horseService.deleteHorse(id);
-
-        return "redirect:/admin/horses";
     }
 }

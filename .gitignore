@@ -1,4 +1,4 @@
-# --- [ T?NG QUAN ] ---
+# --- [ TỔNG QUAN ] ---
 
 .DS_Store
 
@@ -10,9 +10,9 @@ Thumbs.db
 
 .env.local
 
-# --- [ project - JAVA SPRING BOOT ] ---
+# --- [ BACKEND - JAVA SPRING BOOT ] ---
 
-# Build v� c�c file t?m c?a Maven/Gradle
+# Build và các file tạm của Maven/Gradle
 
 project/target/
 
@@ -42,7 +42,7 @@ project/.settings/
 
 project/.vscode/
 
-# Database t?m th?i (n?u d�ng H2)
+# Database tạm thời (nếu dùng H2)
 
 project/*.mv.db
 
@@ -50,15 +50,7 @@ project/*.trace.db
 
 # --- [ FRONTEND - HTML/JS/BOOTSTRAP ] ---
 
-# N?u b?n d�ng npm/yarn ?? qu?n l� Bootstrap/JS
+# Nếu bạn dùng npm/yarn để quản lý Bootstrap/JS
 
-
-frontend/dist/
-
-frontend/.vscode/
 
 # Các file sinh ra từ trình duyệt hoặc tool build
-
-frontend/.sass-cache/
-
-frontend/connect.lock

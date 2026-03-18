@@ -27,4 +27,13 @@ public interface HorseRepository extends JpaRepository<Horse, Long> {
                              @Param("bid") Long breedId,
                              @Param("price") Double price,
                              Pageable pageable);
+    @Query("""
+    SELECT DISTINCT h FROM Horse h
+    LEFT JOIN FETCH h.images
+    LEFT JOIN FETCH h.breed
+    LEFT JOIN FETCH h.gender
+    LEFT JOIN FETCH h.stable
+    LEFT JOIN FETCH h.status
+""")
+    List<Horse> findAllWithDetails();
 }
