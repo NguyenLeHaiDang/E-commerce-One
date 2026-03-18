@@ -35,7 +35,7 @@ public class SecurityConfig {
                                 "/", "/home", "/home/**", "/login", "/register",
                                 "/forgot-password", "/reset-password", "/marketplace", "/horse/**",
                                 "/verify", "/verify-otp", "/error",
-                                "/assets/**", "/css/**", "/js/**", "/img/**"    
+                                "/assets/**", "/css/**", "/js/**", "/img/**"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
