@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Error Page</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body{
+            margin:0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg,#0f172a,#1e293b);
+            color:#e2e8f0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            height:100vh;
+        }
+        .card{
+            background:#0b1220;
+            padding:40px 50px;
+            border-radius:16px;
+            box-shadow:0 20px 50px rgba(0,0,0,0.4);
+            max-width:520px;
+            width:90%;
+        }
+        h2{
+            margin-top:0;
+            font-size:28px;
+            color:#f8fafc;
+        }
+        .info{
+            margin:18px 0;
+            line-height:1.7;
+            font-size:15px;
+        }
+        .label{
+            color:#94a3b8;
+            display:inline-block;
+            width:90px;
+        }
+        .home-link{
+            margin-top:25px;
+            font-size:14px;
+        }
+        .home-link a{
+            color:#38bdf8;
+            text-decoration:none;
+            font-weight:bold;
+        }
+        .home-link a:hover{
+            text-decoration:underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Something went wrong</h2>
+
+        <div class="info">
+            <p><span class="label">Status:</span> <span th:text="${status}">Status</span></p>
+            <p><span class="label">Error:</span> <span th:text="${error}">Error</span></p>
+            <p><span class="label">Message:</span> <span th:text="${message}">Message</span></p>
+            <p><span class="label">Path:</span> <span th:text="${path}">Path</span></p>
+        </div>
+
+        <div class="home-link">
+            <a th:href="@{/home}">← Return to the home page</a>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const status = /*[[${status}]]*/ "unknown";
+        const error = /*[[${error}]]*/ "unknown";
+        const message = /*[[${message}]]*/ "No message";
+        const path = /*[[${path}]]*/ "unknown";
+
+        console.error("HTTP ERROR");
+        console.error("Status:", status);
+        console.error("Error:", error);
+        console.error("Message:", message);
+        console.error("Path:", path);
+    </script>
+</body>
+</html>
