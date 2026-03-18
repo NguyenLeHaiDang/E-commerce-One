@@ -1,0 +1,64 @@
+# --- [ T?NG QUAN ] ---
+
+.DS_Store
+
+Thumbs.db
+
+*.log
+
+.env
+
+.env.local
+
+# --- [ project - JAVA SPRING BOOT ] ---
+
+# Build v� c�c file t?m c?a Maven/Gradle
+
+project/target/
+
+project/build/
+
+project/.gradle/
+
+project/bin/
+
+# IDE (IntelliJ, VS Code, Eclipse)
+
+project/.idea/
+
+.idea/
+
+project/*.iws
+
+project/*.iml
+
+project/*.ipr
+
+project/.classpath
+
+project/.project
+
+project/.settings/
+
+project/.vscode/
+
+# Database t?m th?i (n?u d�ng H2)
+
+project/*.mv.db
+
+project/*.trace.db
+
+# --- [ FRONTEND - HTML/JS/BOOTSTRAP ] ---
+
+# N?u b?n d�ng npm/yarn ?? qu?n l� Bootstrap/JS
+
+
+frontend/dist/
+
+frontend/.vscode/
+
+# Các file sinh ra từ trình duyệt hoặc tool build
+
+frontend/.sass-cache/
+
+frontend/connect.lock

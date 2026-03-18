@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Horstore Elite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+    <style>
+        .modal-scroll::-webkit-scrollbar { width: 5px; }
+        .modal-scroll::-webkit-scrollbar-track { background: transparent; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .input-transition { @apply transition-all duration-300 ease-in-out; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+
+<div class="absolute inset-0 z-0">
+    <img th:src="@{/assets/home.jpg}" class="w-full h-full object-cover opacity-30 blur-md" alt="background">
+</div>
+
+<div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-8 md:p-12 z-10 relative border border-white/20">
+    <div class="text-center mb-10">
+        <a th:href="@{/}">
+            <img th:src="@{/assets/logo.png}" alt="Horstore" class="h-12 mx-auto mb-4 object-contain">
+        </a>
+        <h2 class="text-2xl font-black text-slate-800 uppercase italic tracking-tight">Welcome Back</h2>
+        <p class="text-slate-400 text-[10px] font-black tracking-[0.2em] uppercase mt-1">Access your elite
+            collection</p>
+    </div>
+
+    <div th:if="${param.error}"
+         class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-xs font-bold rounded-xl animate-shake">
+        <i class="fas fa-exclamation-circle mr-2"></i> Invalid credentials.
+    </div>
+    <div th:if="${param.success}"
+         class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-xs font-bold rounded-xl">
+        <i class="fas fa-check-circle mr-2"></i> Registration successful! Please login.
+    </div>
+    <div th:if="${param.resetSuccess}"
+         class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 text-xs font-bold rounded-xl">
+        <i class="fas fa-shield-check mr-2"></i> Password updated! Please log in.
+    </div>
+
+    <form th:action="@{/login}" method="post" class="space-y-5">
+        <div class="relative">
+            <i class="fas fa-envelope absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+            <input type="email" name="username" required
+                   class="w-full pl-14 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all text-sm font-medium"
+                   placeholder="Email Address">
+        </div>
+
+        <div class="relative">
+            <i class="fas fa-lock absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+            <input type="password" name="password" id="loginPassword" required
+                   class="w-full pl-14 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all text-sm font-medium"
+                   placeholder="Password">
+            <button type="button" onclick="togglePass('loginPassword', this)"
+                    class="absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
+                <i class="fas fa-eye text-sm"></i>
+            </button>
+        </div>
+
+        <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest px-1">
+            <label class="flex items-center space-x-2 cursor-pointer text-slate-400 hover:text-slate-600 transition">
+                <input type="checkbox" name="remember-me"
+                       class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                <span>Stay signed in</span>
+            </label>
+            <button type="button" onclick="toggleModal('forgotModal', true)"
+                    class="text-amber-600 hover:text-slate-900 transition">Forgot?
+            </button>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition-all duration-300 shadow-xl shadow-slate-200 uppercase tracking-widest text-xs mt-2">
+            Sign In
+        </button>
+    </form>
+
+    <div class="relative my-10 text-center">
+        <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-100"></div>
+        </div>
+        <span class="relative bg-white px-4 text-slate-300 text-[9px] font-black uppercase tracking-[0.3em]">Social Access</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+        <a th:href="@{/oauth2/authorization/google}"
+           class="flex items-center justify-center space-x-2 py-3 border-2 border-slate-50 rounded-2xl hover:bg-slate-50 transition font-bold text-[11px] text-slate-600">
+            <img src="https://www.svgrepo.com/show/355037/google.svg" class="w-4 h-4" alt="Google"><span>Google</span>
+        </a>
+        <a th:href="@{/oauth2/authorization/facebook}"
+           class="flex items-center justify-center space-x-2 py-3 bg-[#1877F2] text-white rounded-2xl hover:opacity-90 transition font-bold text-[11px]">
+            <i class="fab fa-facebook-f"></i><span>Facebook</span>
+        </a>
+    </div>
+
+    <div class="mt-10 text-center">
+        <button type="button" onclick="toggleModal('regModal', true)"
+                class="text-slate-400 font-bold text-[11px] uppercase tracking-[0.2em] hover:text-amber-600 transition">
+            New here? <span class="text-slate-900 ml-1">Create Account</span>
+        </button>
+    </div>
+</div>
+
+<div th:if="${showOtpModal}" id="otpModal"
+     class="fixed inset-0 z-[150] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] p-10 shadow-2xl text-center relative">
+        <a th:href="@{/login}" class="absolute top-6 right-6 text-slate-300 hover:text-slate-800 transition">
+            <i class="fas fa-times text-xl"></i>
+        </a>
+
+        <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-envelope-open-text text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-800 uppercase italic tracking-tight mb-2">Verify Your Email</h3>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-8">We sent a 6-digit code to your
+            inbox</p>
+
+        <form th:action="@{/verify-otp}" method="post" class="space-y-6">
+            <input type="text" name="userOtp" maxlength="6" required
+                   placeholder="000000"
+                   class="w-full text-center text-3xl tracking-[0.5em] font-black py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:border-amber-500 outline-none transition-all placeholder:text-slate-200">
+
+            <div th:if="${otpError}"
+                 class="p-3 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-xl animate-shake">
+                <i class="fas fa-exclamation-triangle mr-2"></i> <span th:text="${otpError}"></span>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition shadow-xl uppercase tracking-widest text-xs">
+                Verify & Register
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="forgotModal"
+     class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-10 relative">
+        <button type="button" onclick="toggleModal('forgotModal', false)"
+                class="absolute top-6 right-6 text-slate-300 hover:text-slate-800 transition">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+        <div class="text-center mb-8">
+            <i class="fas fa-unlock-keyhole text-3xl text-amber-500 mb-4"></i>
+            <h3 class="text-xl font-black text-slate-800 uppercase italic tracking-tight">Reset Password</h3>
+        </div>
+        <form th:action="@{/forgot-password}" method="post" class="space-y-4">
+            <input type="email" name="email" required
+                   class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-medium"
+                   placeholder="Email Address">
+            <button type="submit"
+                    class="w-full bg-amber-500 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-xs hover:bg-amber-600 transition-all shadow-lg">
+                Reset Now
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="regModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl p-10 relative overflow-y-auto max-h-[90vh] modal-scroll">
+        <button type="button" onclick="toggleModal('regModal', false)"
+                class="absolute top-6 right-6 text-slate-300 hover:text-slate-800 transition">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+        <div class="text-center mb-6">
+            <h3 class="text-2xl font-black text-slate-800 uppercase italic tracking-tight">Join Horstore</h3>
+            <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-2">Create your elite account</p>
+        </div>
+
+        <div id="regJsError"
+             class="hidden mb-6 p-4 bg-orange-50 border-l-4 border-orange-500 text-orange-700 text-[10px] font-bold uppercase rounded-xl">
+            <i class="fas fa-exclamation-triangle mr-2"></i> <span id="regErrorText"></span>
+        </div>
+
+        <form th:action="@{/register}" method="post" id="registrationForm"
+              class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" name="fullName" th:value="${regData?.fullName}" required
+                   class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm"
+                   placeholder="Full Name">
+            <div class="relative">
+                <input type="email" name="email" id="regEmail" th:value="${regData?.email}" required
+                       class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm"
+                       placeholder="Email">
+                <span id="emailCheckIcon" class="absolute right-4 top-1/2 -translate-y-1/2 hidden"></span>
+            </div>
+            <div class="relative">
+                <input type="password" name="password" id="regPassword" required
+                       class="w-full px-6 pr-12 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm"
+                       placeholder="Password">
+                <button type="button" onclick="togglePass('regPassword', this)"
+                        class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <div class="relative">
+                <input type="password" id="confirmPassword" required
+                       class="w-full px-6 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm"
+                       placeholder="Confirm Password">
+                <button type="button" onclick="togglePass('confirmPassword', this)"
+                        class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <input type="text" name="phone" th:value="${regData?.phone}"
+                   class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm" placeholder="Phone">
+            <input type="text" name="address" th:value="${regData?.address}"
+                   class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm"
+                   placeholder="Address">
+            <button type="submit"
+                    class="md:col-span-2 w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition uppercase tracking-widest text-xs mt-2 shadow-xl">
+                Register
+            </button>
+        </form>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    function toggleModal(id, show) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        if (show) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        } else {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function togglePass(id, btn) {
+        const input = document.getElementById(id);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    // Email Check Logic
+    document.getElementById('regEmail').addEventListener('blur', async function() {
+        const icon = document.getElementById('emailCheckIcon');
+        if (!this.value) { icon.classList.add('hidden'); return; }
+        try {
+            const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(this.value)}`);
+            const exists = await res.json();
+            icon.className = `absolute right-4 top-1/2 -translate-y-1/2 fas ${exists ? 'fa-times-circle text-red-500' : 'fa-check-circle text-emerald-500'}`;
+            icon.classList.remove('hidden');
+            this.style.borderColor = exists ? '#ef4444' : '#10b981';
+        } catch (err) { console.error("Email check failed", err); }
+    });
+
+    // Form Validation Logic
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        const pass = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        const errorBox = document.getElementById('regJsError');
+        const errorText = document.getElementById('regErrorText');
+        const regex = /^(?=.*[A-Z])(?=.*\d).{7,}$/;
+
+        if (!regex.test(pass)) {
+            e.preventDefault();
+            errorText.innerText = "Password must be at least 7 characters with 1 uppercase letter and 1 number.";
+            errorBox.classList.remove('hidden');
+            return;
+        }
+        if (pass !== confirm) {
+            e.preventDefault();
+            errorText.innerText = "Passwords do not match.";
+            errorBox.classList.remove('hidden');
+
+        }
+    });
+
+    // Handle Server-Side Visibility
+    window.addEventListener('DOMContentLoaded', () => {
+        const showReg = /*[[${showReg}]]*/ false;
+        const showOtp = /*[[${showOtpModal}]]*/ false;
+
+        if (showReg) toggleModal('regModal', true);
+        // Note: The OTP modal is controlled by th:if, so it will show up automatically
+        // if showOtpModal is true.
+    });
+</script>
+</body>
+</html>

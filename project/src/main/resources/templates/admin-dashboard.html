@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Horstore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<body class="bg-gray-100 flex h-screen text-slate-900 font-sans overflow-hidden">
+
+    <aside th:replace="admin-sidebar :: adminSidebar"></aside>
+
+    <main class="flex-1 flex flex-col min-w-0">
+
+        <header th:replace="admin-header :: adminHeader"></header>
+
+        <div class="flex-1 overflow-y-auto p-10 bg-gray-50">
+            <div class="max-w-7xl mx-auto space-y-10">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <i class="fas fa-horse text-amber-600 text-2xl mb-4"></i>
+                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Live Inventory</p>
+                        <h3 class="text-3xl font-black text-slate-800" th:text="${totalHorses} + ' Steeds'">18 Steeds
+                        </h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <i class="fas fa-hand-holding-dollar text-green-600 text-2xl mb-4"></i>
+                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Revenue (Feb)</p>
+                        <h3 class="text-3xl font-black text-slate-800" th:text="'$' + ${revenue}">$30,500</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <i class="fas fa-calendar-check text-blue-600 text-2xl mb-4"></i>
+                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Appointments</p>
+                        <h3 class="text-3xl font-black text-slate-800" th:text="${totalBookings} + ' New'">12 New</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <i class="fas fa-star text-purple-600 text-2xl mb-4"></i>
+                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Active Leads</p>
+                        <h3 class="text-3xl font-black text-slate-800" th:text="${totalLeads} + ' Requests'">09 Requests
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-8 border-b border-gray-50 flex justify-between items-center">
+                        <h3 class="text-xl font-black uppercase tracking-tight flex items-center">
+                            <i class="fas fa-calendar-alt text-amber-600 mr-3"></i> Viewing Appointments
+                        </h3>
+                        <span
+                            class="text-[10px] bg-amber-50 text-amber-700 px-3 py-1 rounded-full font-bold uppercase tracking-widest">Today's
+                            Schedule</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 text-[10px] uppercase font-bold text-gray-400 tracking-widest">
+                                <tr>
+                                    <th class="px-8 py-4">Customer</th>
+                                    <th class="px-8 py-4">Horse Interest</th>
+                                    <th class="px-8 py-4">Schedule</th>
+                                    <th class="px-8 py-4">Status</th>
+                                    <th class="px-8 py-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50 font-medium text-slate-700">
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-8 py-6 font-bold">Robert Chen</td>
+                                    <td class="px-8 py-6 text-amber-900">Arabian Star</td>
+                                    <td class="px-8 py-6 text-gray-500">Mar 15, 2026 • 14:00</td>
+                                    <td class="px-8 py-6">
+                                        <span
+                                            class="bg-blue-100 text-blue-700 text-[10px] px-3 py-1 rounded-full font-bold uppercase">Confirmed</span>
+                                    </td>
+                                    <td class="px-8 py-6 text-right">
+                                        <button
+                                            class="bg-slate-900 text-white text-[10px] font-black px-4 py-2 rounded-lg hover:bg-amber-600 transition uppercase">
+                                            Done
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div
+                    class="flex justify-between items-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-black uppercase tracking-tight">Current Listings</h3>
+                    <button
+                        class="bg-slate-900 text-white flex items-center space-x-2 px-6 py-3 rounded-xl font-black text-xs uppercase hover:bg-amber-600 transition shadow-lg">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Steed</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+
+</html>

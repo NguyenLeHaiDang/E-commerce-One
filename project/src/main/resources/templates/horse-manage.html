@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Manage Horses - Horstore Admin</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+        <link rel="stylesheet" th:href="@{/css/admin.css}">
+    </head>
+
+    <body class="bg-gray-100 flex h-screen text-slate-900 overflow-hidden">
+
+        <aside th:replace="admin-sidebar :: adminSidebar"></aside>
+
+        <main class="flex-1 flex flex-col">
+            <header class="bg-white border-b border-gray-200 h-20 flex justify-between items-center px-10 shadow-sm shrink-0">
+                <h2 class="text-xl font-black uppercase tracking-tight text-slate-800">
+                    Active Inventory
+                </h2>
+                <div class="flex items-center space-x-8">
+                    <button onclick="openCreateModal()"
+                            class="group bg-slate-900 text-white px-7 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-amber-600 transition-all duration-300 shadow-xl shadow-slate-200 flex items-center">
+                        <i class="fas fa-plus mr-3 text-amber-500 group-hover:text-white transition-colors"></i>
+                        Register New Horse
+                    </button>
+
+                    <div class="h-10 w-px bg-gray-100"></div>
+
+                    <div class="relative group">
+                        <button
+                            class="flex items-center space-x-4 focus:outline-none py-2 pl-4 pr-2 rounded-2xl hover:bg-gray-50 transition-all duration-300">
+                            <div class="text-right">
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-tight">
+                                    Master
+                                    Admin</p>
+                                <p class="text-sm font-black text-slate-800 flex items-center justify-end leading-tight">
+                                    Farm Owner <i
+                                        class="fas fa-chevron-down ml-2 text-[10px] text-gray-400 group-hover:text-amber-600 transition-colors"></i>
+                                </p>
+                            </div>
+                            <div
+                                class="w-11 h-11 bg-[#d97706] rounded-xl flex items-center justify-center border-2 border-amber-100 shadow-sm">
+                                <span class="text-white font-black text-base tracking-tighter">AD</span>
+                            </div>
+                        </button>
+
+                        <div
+                            class="absolute right-0 w-64 mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[100] transform translate-y-2 group-hover:translate-y-0">
+                            <div class="px-6 py-4 border-b border-gray-50 mb-2">
+                                <p class="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Signed in as</p>
+                                <p class="text-sm font-bold text-slate-800 truncate">admin_owner@horstore.com</p>
+                            </div>
+
+                            <div class="h-px bg-gray-100 my-2 mx-6"></div>
+
+                            <a href="/logout"
+                               class="flex items-center space-x-3 px-6 py-4 text-sm font-black text-red-500 hover:bg-red-50 transition uppercase tracking-tighter">
+                                <i class="fas fa-power-off w-5 text-center"></i>
+                                <span>Logout System</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-10 custom-scroll">
+                <div class="px-10 mb-6 flex flex-wrap gap-4 items-center justify-between">
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="text" id="horseSearch" onkeyup="filterHorses()"
+                               placeholder="Search by name, breed or ID..."
+                               class="w-full bg-white border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition shadow-sm">
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <select id="filterBreed" onchange="filterHorses()"
+                                class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                            <option value="">All Breeds</option>
+                            <option value="Arabian">Arabian</option>
+                            <option value="Thoroughbred">Thoroughbred</option>
+                            <option value="Friesian">Friesian</option>
+                            <option value="Clydesdale">Clydesdale</option>
+                        </select>
+
+                        <select id="filterStatus" onchange="filterHorses()"
+                                class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                            <option value="">All Status</option>
+                            <option value="Available">Available</option>
+                            <option value="Sold">Sold</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+
+                        <button onclick="resetFilters()" class="text-gray-400 hover:text-amber-600 transition p-2">
+                            <i class="fas fa-redo-alt text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
+                            <tr>
+                                <th class="px-8 py-5">Horse & Identity</th>
+                                <th class="px-8 py-5">Breed / Gender</th>
+                                <th class="px-8 py-5">Specs (H/Color)</th>
+                                <th class="px-8 py-5">Price</th>
+                                <th class="px-8 py-5">Location</th>
+                                <th class="px-8 py-5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-sm">
+                            <tr class="hover:bg-slate-50 transition" th:each="horse : ${horses}">
+                                <td class="px-8 py-6 flex items-center space-x-4">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
+                                        <img th:src="${horse.images != null and !horse.images.isEmpty()} ? @{${horse.images[0].imageUrl}}
+        : 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=150'" class="w-full h-full object-cover" >
+                                    </div>
+                                    <div>
+                                        <p class="font-black text-slate-800" th:text="${horse.name}">Thunder</p>
+                                        <span class="px-2 py-0.5 bg-green-100 text-green-600 rounded text-[9px] font-black uppercase"  th:text="${horse.status.name}">Available</span>
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <p class="font-bold text-slate-700" th:text="${horse.breed.name}">Arabian</p>
+                                    <p class="text-[10px] text-amber-600 font-black uppercase tracking-tighter" th:text="${horse.gender.name}">Stallion • 5 Yrs</p>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <p class="font-bold text-slate-600" th:text="${horse.height}">1.60m</p>
+                                    <p class="text-xs text-gray-400" th:text="${horse.color}">Midnight Black</p>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <p class="font-black text-slate-900" th:text="'$' + ${horse.price}">$12,000.00</p>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <p class="font-bold text-slate-600 italic" th:text="${horse.stable.name}">Stable A</p>
+                                    <p class="text-[9px] text-gray-400 uppercase">North Wing</p>
+                                </td>
+                                <td class="px-8 py-6 text-right">
+                                    <div class="flex justify-end space-x-2">
+                                        <button onclick="openEditModal({...})"
+                                                class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-500 hover:text-white transition">
+                                            <i class="fas fa-pen-nib"></i>
+                                        </button>
+                                        <button class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-red-500 hover:text-white transition">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <div id="horseModal" class="fixed inset-0 z-[100] hidden">
+            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleModal()"></div>
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="p-8 border-b border-gray-100 flex justify-between items-center bg-slate-50/50">
+                    <div>
+                        <h3 id="modalTitle" class="text-2xl font-black uppercase tracking-tight">Register New Steed</h3>
+                    </div>
+                    <button onclick="toggleModal()"
+                            class="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow-sm text-gray-400 hover:text-red-500 transition">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="horseForm" class="p-10 overflow-y-auto custom-scroll grid grid-cols-3 gap-6">
+                    <div class="col-span-3">
+                        <label class="block text-[10px] font-black uppercase text-gray-400 tracking-widest mb-2">Primary
+                            Portrait</label>
+                        <div class="flex items-center space-x-6">
+                            <div id="preview-container"
+                                 class="w-28 h-28 bg-gray-50 rounded-[2rem] border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
+                                <i id="preview-placeholder" class="fas fa-camera text-2xl text-gray-200"></i>
+                                <img id="image-preview" src="#" class="hidden w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1">
+                                <div
+                                    class="relative group cursor-pointer border-2 border-dashed border-gray-200 rounded-3xl p-6 text-center hover:bg-amber-50/50 hover:border-amber-300 transition-all">
+                                    <input type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer"
+                                           onchange="previewImage(event)">
+                                    <i class="fas fa-cloud-upload-alt text-amber-600 text-xl mb-1"></i>
+                                    <p class="text-xs font-bold text-slate-700">Select Image File</p>
+                                    <p class="text-[9px] text-gray-400 uppercase tracking-widest">Square ratio recommended
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="id">
+                    <input type="hidden" name="status_id" id="status_id_hidden" value="1">
+
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Full
+                            Name</label>
+                        <input type="text" name="name" required
+                               class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Breed
+                            Type</label>
+                        <select name="breed_id"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="1">Arabian</option>
+                            <option value="2">Thoroughbred</option>
+                            <option value="6">Friesian</option>
+                            <option value="9">Clydesdale</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label
+                            class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Gender</label>
+                        <select name="gender_id"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="1">Male / Stallion</option>
+                            <option value="2">Female / Mare</option>
+                            <option value="3">Gelding</option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Age
+                            (Years)</label>
+                        <input type="number" name="age"
+                               class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Height
+                            (m)</label>
+                        <input type="number" step="0.01" name="height" placeholder="1.65"
+                               class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Coat
+                            Color</label>
+                        <input type="text" name="color" placeholder="Chestnut"
+                               class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Stable
+                            Wing</label>
+                        <select name="stable_id"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="1">Stable A (North)</option>
+                            <option value="2">Stable B (East)</option>
+                            <option value="3">Stable C (South)</option>
+                            <option value="4">Stable D (West)</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Asking
+                            Price (USD)</label>
+                        <input type="number" name="price" required
+                               class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-black text-amber-600 outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+
+                    <div class="col-span-3">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Description
+                            & Pedigree</label>
+                        <textarea name="description" rows="3"
+                                  class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 transition"></textarea>
+                    </div>
+
+                    <div class="col-span-3 flex justify-end items-center space-x-6 pt-6 border-t border-gray-50">
+                        <button type="button" onclick="toggleModal()"
+                                class="text-xs font-black uppercase text-gray-400 hover:text-slate-900 transition tracking-widest">
+                            Discard
+                        </button>
+                        <button type="submit" id="submitBtn"
+                                class="bg-slate-900 text-white px-12 py-4 rounded-2xl font-black text-xs uppercase hover:bg-amber-600 transition shadow-xl shadow-slate-100">
+                            Process Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script th:src="@{/js/horse-manage.js}"></script>
+    </body>
+
+</html>
