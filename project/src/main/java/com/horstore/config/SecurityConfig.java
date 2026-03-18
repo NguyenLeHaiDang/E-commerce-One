@@ -37,7 +37,6 @@ public class SecurityConfig {
                                 "/verify", "/verify-otp", "/error",
                                 "/assets/**", "/css/**", "/js/**", "/img/**"
                         ).permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )

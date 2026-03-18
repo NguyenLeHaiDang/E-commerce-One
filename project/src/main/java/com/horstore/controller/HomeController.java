@@ -12,6 +12,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -33,9 +34,6 @@ public class HomeController {
 
         // 1. AUTHENTICATION & USER CONTEXT
         if (isUserLoggedIn(authentication)) {
-            if (hasRole(authentication, "ROLE_ADMIN")) {
-                return "redirect:/admin/dashboard";
-            }
 
             String email = getEmailFromAuthentication(authentication);
             userRepository.findByEmail(email).ifPresent(user -> {
@@ -73,6 +71,85 @@ public class HomeController {
         model.addAttribute("paramMaxPrice", maxPrice);
 
         return "index"; // Change to "home" if your file is home.html
+    }
+
+    @GetMapping("/marketplace")
+    public String marketplace(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long breedId,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(defaultValue = "0") int page,
+            Model model,
+            Authentication authentication) {
+
+        if (isUserLoggedIn(authentication)) {
+            if (hasRole(authentication, "ROLE_ADMIN")) {
+                return "redirect:/admin/dashboard";
+            }
+
+            String email = getEmailFromAuthentication(authentication);
+            userRepository.findByEmail(email).ifPresent(user -> {
+                model.addAttribute("user", user);
+                model.addAttribute("name", user.getFullName());
+                model.addAttribute("email", user.getEmail());
+                model.addAttribute("phone", user.getPhone());
+                model.addAttribute("address", user.getAddress());
+                model.addAttribute("wishlistCount", wishlistRepository.countByUser(user));
+            });
+            model.addAttribute("photo", getPhotoUrl(authentication));
+        } else {
+            model.addAttribute("wishlistCount", 0);
+        }
+
+        Pageable pageable = PageRequest.of(page, 9, Sort.by("createdAt").descending());
+        Page<Horse> horsePage = horseRepository.searchHorses(keyword, breedId, maxPrice, pageable);
+
+        model.addAttribute("horsePage", horsePage);
+        model.addAttribute("horses", horsePage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", horsePage.getTotalPages());
+        model.addAttribute("totalItems", horsePage.getTotalElements());
+
+        model.addAttribute("breeds", breedRepository.findAll());
+        model.addAttribute("paramKeyword", keyword);
+        model.addAttribute("paramBreed", breedId);
+        model.addAttribute("paramMaxPrice", maxPrice);
+        model.addAttribute("anchor", "");
+
+        return "marketplace";
+    }
+
+    @GetMapping("/horse/{id}")
+    public String horseDetail(@PathVariable Long id,
+                              Model model,
+                              Authentication authentication) {
+
+        if (isUserLoggedIn(authentication)) {
+            if (hasRole(authentication, "ROLE_ADMIN")) {
+                return "redirect:/admin/dashboard";
+            }
+
+            String email = getEmailFromAuthentication(authentication);
+            userRepository.findByEmail(email).ifPresent(user -> {
+                model.addAttribute("user", user);
+                model.addAttribute("name", user.getFullName());
+                model.addAttribute("email", user.getEmail());
+                model.addAttribute("phone", user.getPhone());
+                model.addAttribute("address", user.getAddress());
+                model.addAttribute("wishlistCount", wishlistRepository.countByUser(user));
+            });
+            model.addAttribute("photo", getPhotoUrl(authentication));
+        } else {
+            model.addAttribute("wishlistCount", 0);
+        }
+
+        Horse horse = horseRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Horse not found with id: " + id));
+
+        model.addAttribute("horse", horse);
+        model.addAttribute("images", horse.getImages());
+
+        return "horse-detail";
     }
 
     // --- HELPER METHODS ---
