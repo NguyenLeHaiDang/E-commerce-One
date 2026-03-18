@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/home", "/home/**", "/login", "/register",
-                                "/forgot-password", "/reset-password",
+                                "/forgot-password", "/reset-password", "/marketplace",
                                 "/verify", "/verify-otp", "/error",
                                 "/assets/**", "/css/**", "/js/**", "/img/**"
                         ).permitAll()
