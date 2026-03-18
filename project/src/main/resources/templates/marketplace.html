@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace - Horstore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+</head>
+
+<body class="bg-gray-50 text-slate-900">
+
+    <nav class="bg-white shadow-sm px-6 md:px-10 py-4 flex justify-between items-center sticky top-0 z-50">
+        <a th:href="@{/}" class="flex items-center">
+            <img th:src="@{/assets/logo.png}" alt="Horstore Logo" class="h-10 md:h-12 w-auto object-contain">
+        </a>
+
+        <div class="hidden md:flex items-center space-x-8">
+            <div class="flex space-x-8 font-bold uppercase text-[10px] tracking-widest text-slate-500">
+                <a sec:authorize="isAuthenticated() and hasAuthority('ROLE_ADMIN')" href="/admin/dashboard"
+                    class="hover:text-amber-600 transition">
+                    Dashboard
+                </a>
+                <a th:href="@{/} + '#home'" class="hover:text-amber-600 transition">Home</a>
+                <a th:href="@{/marketplace}" class="text-amber-600">Marketplace</a>
+                <a th:href="@{/} + '#about'" class="hover:text-amber-600 transition">About</a>
+            </div>
+
+            <a th:if="${name == null}" th:href="@{/login}"
+                class="bg-amber-600 text-white px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-amber-700 transition shadow-md">
+                Login
+            </a>
+        </div>
+    </nav>
+
+    <header class="bg-slate-900 text-white">
+        <div class="container mx-auto px-6 md:px-10 py-14">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <div>
+                    <p class="text-amber-500 font-black uppercase tracking-[0.3em] text-[10px] mb-2">Marketplace</p>
+                    <h1 class="text-3xl md:text-5xl font-black italic tracking-tight">Explore the Collection</h1>
+                    <p class="text-gray-300 mt-3 max-w-2xl font-medium">
+                        Browse premium listings. This page is UI-only (no backend changes).
+                    </p>
+                </div>
+                <a th:href="@{/}"
+                    class="inline-flex items-center gap-3 text-gray-300 hover:text-white transition font-bold text-xs uppercase tracking-widest">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 md:px-10 py-12">
+        <section class="bg-white border border-gray-100 rounded-[2rem] p-6 md:p-8 shadow-sm">
+            <div class="flex flex-col lg:flex-row gap-4 lg:items-end lg:justify-between">
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label
+                            class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 mb-2 block">Search</label>
+                        <input id="mkSearch" type="text" placeholder="Horse name or keyword..."
+                            class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-500 transition text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 mb-2 block">Breed</label>
+                        <select id="mkBreed" name="breedId"
+                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-500 transition text-sm font-bold appearance-none">
+                            <option value="">All Breeds</option>
+                            <option th:each="b : ${breeds}"
+                                    th:value="${b.id}"
+                                    th:text="${b.name}"
+                                    th:selected="${b.id == paramBreed}">
+                            </option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 mb-2 block">Sort</label>
+                        <select id="mkSort"
+                            class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-500 transition text-sm font-bold appearance-none">
+                            <option value="newest">Newest</option>
+                            <option value="priceAsc">Price: Low → High</option>
+                            <option value="priceDesc">Price: High → Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="mkReset()"
+                        class="px-6 py-3.5 rounded-2xl border border-gray-200 text-slate-500 font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-50 transition">
+                        Reset
+                    </button>
+                    <button type="button" onclick="mkApply()"
+                        class="px-7 py-3.5 rounded-2xl bg-slate-900 text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-amber-600 transition shadow-lg">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-10">
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-black text-slate-800 uppercase italic">Listings</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
+                        Showing <span id="mkCount" class="text-amber-600 font-black">0</span> items
+                    </p>
+                </div>
+            </div>
+
+            <div id="mkGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                <div th:each="horse : ${horses}"
+                     class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
+                     th:data-name="${horse.name}"
+                     th:data-breed="${horse.breed.name}"
+                     th:data-price="${horse.price}">
+
+                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
+                        <img th:src="${not #lists.isEmpty(horse.images)} ? @{${horse.images[0].imageUrl}} : @{/assets/default-horse.jpg}"
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                             alt="Horse">
+                        <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
+                            <p class="text-amber-600 font-black text-sm"
+                               th:text="'$' + ${#numbers.formatInteger(horse.price, 0, 'COMMA')}">$0</p>
+                        </div>
+                    </div>
+
+                    <div class="p-7 flex-grow">
+                        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1"
+                           th:text="${horse.breed.name}">BREED</p>
+                        <h3 class="text-xl font-black text-slate-800 leading-tight italic"
+                            th:text="${horse.name}">Horse Name</h3>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-3"
+                           th:text="${horse.description}">Short description...</p>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <a th:href="@{/horse/{id}(id=${horse.id})}"
+                           class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
+                            Inspect details
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+                <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
+                    data-name="Midnight Thunder" data-breed="Thoroughbred" data-price="9900">
+                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
+                        <img th:src="@{/assets/default-horse.jpg}"
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                            alt="Horse">
+                        <div
+                            class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
+                            <p class="text-amber-600 font-black text-sm">$9,900</p>
+                        </div>
+                    </div>
+                    <div class="p-7 flex-grow">
+                        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1">Thoroughbred
+                        </p>
+                        <h3 class="text-xl font-black text-slate-800 leading-tight italic">Midnight Thunder</h3>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-3">UI preview card</p>
+                    </div>
+                    <div class="px-7 pb-7">
+                        <a href="javascript:void(0)"
+                            class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
+                            Inspect details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 py-6 border-t border-slate-800">
+        <div class="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <img th:src="@{/assets/logo-footer.png}" class="h-8 w-auto object-contain opacity-80">
+            <p class="text-gray-400 text-[10px] font-black uppercase tracking-[0.3em] text-center">
+                © 2026 Horstore Legacy Group
+            </p>
+            <div class="flex items-center space-x-6 text-gray-400">
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-amber-500 transition-colors" aria-label="Horstore on Instagram">
+                    <i class="fab fa-instagram text-xl"></i>
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=61587220808594" target="_blank"
+                    rel="noopener noreferrer" class="hover:text-amber-500 transition-colors"
+                    aria-label="Horstore on Facebook">
+                    <i class="fab fa-facebook-f text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // #region agent log: marketplace page loaded (runId=pre-fix)
+        try {
+            fetch('http://127.0.0.1:7512/ingest/f7d3c5aa-53dc-43c1-b5d8-f1f554b8c627', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'c9a5ae' },
+                body: JSON.stringify({
+                    sessionId: 'c9a5ae',
+                    runId: 'pre-fix',
+                    hypothesisId: 'H4',
+                    location: 'templates/marketplace.html:load',
+                    message: 'Marketplace template loaded',
+                    data: { viewportWidth: window.innerWidth },
+                    timestamp: Date.now()
+                })
+            }).catch(() => { });
+        } catch (_) { }
+        // #endregion
+
+        function mkVisibleCards() {
+            return Array.from(document.querySelectorAll('#mkGrid > div')).filter(el => !el.classList.contains('hidden'));
+        }
+
+        function mkUpdateCount() {
+            const countEl = document.getElementById('mkCount');
+            if (countEl) countEl.textContent = String(mkVisibleCards().length);
+        }
+
+        function mkReset() {
+            document.getElementById('mkSearch').value = '';
+            document.getElementById('mkBreed').value = '';
+            document.getElementById('mkSort').value = 'newest';
+            Array.from(document.querySelectorAll('#mkGrid > div')).forEach(el => el.classList.remove('hidden'));
+            mkUpdateCount();
+        }
+
+        function mkApply() {
+    const keyword = document.getElementById('mkSearch').value;
+    const breedId = document.getElementById('mkBreed').value;
+    // You can add price filter here if you add a price input to the UI
+
+    let url = '/marketplace?';
+    if(keyword) url += 'keyword=' + encodeURIComponent(keyword) + '&';
+    if(breedId) url += 'breedId=' + breedId + '&';
+
+    window.location.href = url;
+}
+
+        window.addEventListener('DOMContentLoaded', mkUpdateCount);
+    </script>
+
+</body>
+
+</html>

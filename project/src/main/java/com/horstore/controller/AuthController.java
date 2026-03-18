@@ -9,7 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.servlet.http.HttpSession;
+import java.util.Random;
 import java.util.UUID;
 
 @Controller
@@ -26,18 +27,47 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String handleRegister(@ModelAttribute UserRegistrationDto req, Model model) {
+    public String handleRegister(@ModelAttribute UserRegistrationDto req, HttpSession session, Model model) {
         try {
-            authService.register(req);
-            return "redirect:/login?success";
+            // 1. Generate 6-digit code
+            String otpCode = String.format("%06d", new Random().nextInt(999999));
+
+            // 2. Store data and code in Session (not DB yet)
+            session.setAttribute("pendingUser", req);
+            session.setAttribute("otpCode", otpCode);
+
+            // 3. Send the OTP Email
+            String subject = "Your Horstore Verification Code";
+            String body = "Your verification code is: " + otpCode;
+            emailService.sendEmail(req.getEmail(), subject, body);
+
+            // 4. Show the OTP input field (via a fragment or new page)
+            model.addAttribute("showOtpModal", true);
+            return "login";
         } catch (Exception e) {
-            // "regError" is for the registration modal
             model.addAttribute("regError", e.getMessage());
             model.addAttribute("showReg", true);
+            return "login";
+        }
+    }
 
-            // Pass the request object back as "regData"
-            model.addAttribute("regData", req);
+    @PostMapping("/verify-otp")
+    public String verifyOtp(@RequestParam String userOtp, HttpSession session, Model model) {
+        String sessionOtp = (String) session.getAttribute("otpCode");
+        UserRegistrationDto pendingUser = (UserRegistrationDto) session.getAttribute("pendingUser");
 
+        if (sessionOtp != null && sessionOtp.equals(userOtp)) {
+            // OTP matches! Now save to database
+            authService.register(pendingUser);
+
+            // Clear session
+            session.removeAttribute("otpCode");
+            session.removeAttribute("pendingUser");
+
+            return "redirect:/login?success";
+        } else {
+            model.addAttribute("otpError", "Invalid verification code. Please try again.");
+            model.addAttribute("showOtpModal", true);
             return "login";
         }
     }

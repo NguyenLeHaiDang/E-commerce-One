@@ -26,6 +26,8 @@ project/bin/
 
 project/.idea/
 
+.idea/
+
 project/*.iws
 
 project/*.iml

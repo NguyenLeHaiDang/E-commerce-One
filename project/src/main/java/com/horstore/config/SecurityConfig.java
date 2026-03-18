@@ -31,7 +31,13 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/home", "/login", "/register", "/forgot-password", "/reset-password", "/verify", "/assets/**", "/css/**", "/js/**").permitAll()
+                        .requestMatchers(
+                                "/", "/home", "/home/**", "/login", "/register",
+                                "/forgot-password", "/reset-password", "/marketplace", "/horse/**",
+                                "/verify", "/verify-otp", "/error",
+                                "/assets/**", "/css/**", "/js/**", "/img/**"    
+                        ).permitAll()
+                        .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
