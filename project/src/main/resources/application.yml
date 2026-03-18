@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
   # 1. Cấu hình kết nối SQL Server
   datasource:
     url: jdbc:sqlserver://localhost:1433;databaseName=horse_v2;encrypt=true;trustServerCertificate=true

@@ -19,5 +19,6 @@ public class HorseBreed {
 
     private String origin;
 
+    @Column(columnDefinition = "NVARCHAR(MAX)")
     private String description;
 }

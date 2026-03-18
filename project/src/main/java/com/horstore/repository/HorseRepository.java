@@ -6,13 +6,13 @@ import java.util.List;
 
 public interface HorseRepository extends JpaRepository<Horse, Long> {
 
-    long count();
-
-    List<Horse> findByNameContainingIgnoreCase(String name);
-
     @Query("""
-        SELECT DISTINCT h FROM Horse h
-        LEFT JOIN FETCH h.images
-    """)
-    List<Horse> findAllWithImages();
+    SELECT DISTINCT h FROM Horse h
+    LEFT JOIN FETCH h.images
+    LEFT JOIN FETCH h.breed
+    LEFT JOIN FETCH h.gender
+    LEFT JOIN FETCH h.stable
+    LEFT JOIN FETCH h.status
+""")
+    List<Horse> findAllWithDetails();
 }

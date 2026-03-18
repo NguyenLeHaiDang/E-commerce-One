@@ -2,6 +2,8 @@ package com.horstore.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,8 +27,9 @@ public class Horse {
 
     private Double height;
 
-    private Double price;
+    private BigDecimal price;
 
+    @Column(columnDefinition = "NVARCHAR(MAX)")
     private String description;
 
     @Column(name = "created_at")
