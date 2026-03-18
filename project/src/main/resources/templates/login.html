@@ -226,75 +226,125 @@
 </div>
 
 <script th:inline="javascript">
+    // --- UI HELPER FUNCTIONS ---
     function toggleModal(id, show) {
         const modal = document.getElementById(id);
         if (!modal) return;
-        if (show) {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        } else {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = 'auto';
-        }
+        modal.classList.toggle('hidden', !show);
+        modal.classList.toggle('flex', show);
+        document.body.style.overflow = show ? 'hidden' : 'auto';
     }
 
     function togglePass(id, btn) {
         const input = document.getElementById(id);
         const icon = btn.querySelector('i');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        icon.classList.toggle('fa-eye', !isPass);
+        icon.classList.toggle('fa-eye-slash', isPass);
+    }
+
+    // --- REGISTRATION LOGIC ---
+    const regEmail = document.getElementById('regEmail');
+    const errorBox = document.getElementById('regJsError');
+    const errorText = document.getElementById('regErrorText');
+    const emailIcon = document.getElementById('emailCheckIcon');
+
+    function setRegError(msg) {
+        if (msg) {
+            errorText.innerText = msg.toUpperCase();
+            errorBox.classList.remove('hidden');
+            // Shake effect for attention
+            errorBox.classList.remove('animate-shake');
+            void errorBox.offsetWidth; // Trigger reflow
+            errorBox.classList.add('animate-shake');
         } else {
-            input.type = 'password';
-            icon.classList.replace('fa-eye-slash', 'fa-eye');
+            errorBox.classList.add('hidden');
         }
     }
 
-    // Email Check Logic
-    document.getElementById('regEmail').addEventListener('blur', async function() {
-        const icon = document.getElementById('emailCheckIcon');
-        if (!this.value) { icon.classList.add('hidden'); return; }
+    // Live UI Feedback on Blur
+    regEmail.addEventListener('blur', async function() {
+        const emailVal = this.value.trim();
+        if (!emailVal) {
+            emailIcon.classList.add('hidden');
+            return;
+        }
+
         try {
-            const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(this.value)}`);
-            const exists = await res.json();
-            icon.className = `absolute right-4 top-1/2 -translate-y-1/2 fas ${exists ? 'fa-times-circle text-red-500' : 'fa-check-circle text-emerald-500'}`;
-            icon.classList.remove('hidden');
-            this.style.borderColor = exists ? '#ef4444' : '#10b981';
+            const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(emailVal)}`);
+            const alreadyExists = await res.json();
+
+            emailIcon.classList.remove('hidden');
+            if (alreadyExists) {
+                this.style.borderColor = '#ef4444';
+                emailIcon.className = 'absolute right-4 top-1/2 -translate-y-1/2 fas fa-times-circle text-red-500';
+            } else {
+                this.style.borderColor = '#10b981';
+                emailIcon.className = 'absolute right-4 top-1/2 -translate-y-1/2 fas fa-check-circle text-emerald-500';
+            }
         } catch (err) { console.error("Email check failed", err); }
     });
 
-    // Form Validation Logic
-    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+    // FINAL SUBMISSION GATEKEEPER
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        // Always prevent default first to control the flow
+        e.preventDefault();
+
+        const form = this;
+        const emailVal = regEmail.value.trim();
         const pass = document.getElementById('regPassword').value;
         const confirm = document.getElementById('confirmPassword').value;
-        const errorBox = document.getElementById('regJsError');
-        const errorText = document.getElementById('regErrorText');
-        const regex = /^(?=.*[A-Z])(?=.*\d).{7,}$/;
 
-        if (!regex.test(pass)) {
-            e.preventDefault();
-            errorText.innerText = "Password must be at least 7 characters with 1 uppercase letter and 1 number.";
-            errorBox.classList.remove('hidden');
+        // Validation Patterns
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const passRegex = /^(?=.*[A-Z])(?=.*\d).{7,}$/;
+
+        // 1. Basic Email Format Check
+        if (!emailRegex.test(emailVal)) {
+            setRegError("PLEASE ENTER A VALID EMAIL ADDRESS.");
             return;
         }
-        if (pass !== confirm) {
-            e.preventDefault();
-            errorText.innerText = "Passwords do not match.";
-            errorBox.classList.remove('hidden');
 
+        // 2. STRICTURE DATABASE CHECK (Prevents OTP being sent to existing users)
+        try {
+            const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(emailVal)}`);
+            const alreadyExists = await res.json();
+
+            if (alreadyExists) {
+                setRegError(`REGISTRATION FAILED: ${emailVal} IS ALREADY REGISTERED.`);
+                regEmail.style.borderColor = '#ef4444';
+                return; // STOP EXECUTION HERE
+            }
+        } catch (err) {
+            console.error("Final check failed", err);
+            // If the API is down, we allow the attempt to proceed to server-side validation
         }
+
+        // 3. Password Requirements
+        if (!passRegex.test(pass)) {
+            setRegError("PASSWORD MUST BE 7+ CHARACTERS WITH 1 UPPERCASE AND 1 NUMBER.");
+            return;
+        }
+
+        // 4. Password Confirmation
+        if (pass !== confirm) {
+            setRegError("THE PASSWORDS YOU ENTERED DO NOT MATCH.");
+            return;
+        }
+
+        // 5. SUCCESS: If we reach this point, the email is new and passwords are valid
+        setRegError(null);
+        console.log("Checks complete. Proceeding to registration...");
+        form.submit();
     });
 
-    // Handle Server-Side Visibility
+    // --- INITIALIZATION ---
     window.addEventListener('DOMContentLoaded', () => {
         const showReg = /*[[${showReg}]]*/ false;
-        const showOtp = /*[[${showOtpModal}]]*/ false;
-
+        const showForgot = /*[[${showForgot}]]*/ false;
         if (showReg) toggleModal('regModal', true);
-        // Note: The OTP modal is controlled by th:if, so it will show up automatically
-        // if showOtpModal is true.
+        if (showForgot) toggleModal('forgotModal', true);
     });
 </script>
 </body>
