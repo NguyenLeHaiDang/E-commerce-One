@@ -61,7 +61,7 @@
                     <p class="text-sm font-bold text-slate-800 truncate" th:text="${email}">user@example.com</p>
                 </div>
 
-                <a th:href="@{/account}" class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                <a href="javascript:void(0)" onclick="toggleProfileModal(true)" class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
                     <i class="fas fa-user-circle w-5 text-amber-600"></i>
                     <span>My Profile</span>
                 </a>
@@ -105,51 +105,12 @@
         <a th:href="@{/marketplace}" class="bg-slate-900 text-white font-black px-6 py-3 rounded-2xl hover:bg-amber-600 transition text-[10px] uppercase tracking-[0.2em]">View all</a>
     </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-            <div th:each="h, stat : ${horses}" th:if="${stat.index < 6}"
-                 class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col">
-
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="${h.images != null && !h.images.isEmpty() ? h.images[0].imageUrl : '/assets/default-horse.jpg'}"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                             alt="Horse Image">
-
-                        <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
-                            <p class="text-amber-600 font-black text-sm"
-                               th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
-                        </div>
-                    </div>
-
-                    <div class="p-7 flex-grow">
-                        <div class="flex justify-between items-start mb-4">
-                            <div class="max-w-[85%]">
-                                <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1"
-                                   th:text="${h.breed?.name ?: 'Elite Breed'}">Breed</p>
-                                <h3 class="text-xl font-black text-slate-800 leading-tight line-clamp-1 italic" th:text="${h.name}">Horse Name</h3>
-                            </div>
-                            <button class="text-slate-200 hover:text-red-500 transition-colors mt-1">
-                                <i class="fas fa-heart text-xl"></i>
-                            </button>
-                        </div>
-
-                        <div class="flex items-center space-x-5 text-slate-400 text-[10px] font-black uppercase tracking-widest">
-                            <span class="flex items-center">
-                                <i class="fas fa-venus-mars mr-2 text-slate-300"></i>
-                                <span th:text="${h.gender?.name ?: 'N/A'}">Gender</span>
-                            </span>
-                            <span class="flex items-center">
-                                <i class="fas fa-calendar-alt mr-2 text-slate-300"></i>
-                                <span th:text="${h.age + ' YRS'}">0 YRS</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="px-7 pb-7">
-                        <a th:href="@{/horse/{id}(id=${h.id})}"
-                           class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
-                            Inspect details
-                        </a>
-                    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        <div th:each="h, stat : ${horses}" th:if="${stat.index < 6}" class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col">
+            <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
+                <img th:src="${h.images != null && !h.images.isEmpty() ? h.images[0].imageUrl : '/assets/default-horse.jpg'}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Horse">
+                <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl">
+                    <p class="text-amber-600 font-black text-sm" th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
                 </div>
             </div>
             <div class="p-7 flex-grow">
@@ -174,6 +135,7 @@
 <section id="about" class="bg-slate-900 py-32 text-white">
     <div class="container mx-auto px-10 grid lg:grid-cols-2 gap-24 items-center">
         <div class="relative">
+            <div class="absolute -top-4 -left-4 w-full h-full border-2 border-amber-600 rounded-3xl z-0"></div>
             <img th:src="@{/assets/about.jpg}" class="relative z-10 rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition duration-700" alt="About">
         </div>
         <div>
