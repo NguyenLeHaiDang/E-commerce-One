@@ -2,10 +2,13 @@ package com.horstore.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.BatchSize;
 
 
 import java.math.BigDecimal;
+
+import org.hibernate.annotations.BatchSize;
+
+
 import java.time.LocalDateTime;
 import java.util.List;
 
