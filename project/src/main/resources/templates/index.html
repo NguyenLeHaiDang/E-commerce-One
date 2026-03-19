@@ -115,7 +115,7 @@
                  class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col">
 
                     <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="${h.images != null && !h.images.isEmpty() ? '/img/' + h.images[0].imageUrl : '/assets/default-horse.jpg'}"
+                        <img th:src="${h.images != null && !h.images.isEmpty() ? h.images[0].imageUrl : '/assets/default-horse.jpg'}"
                              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                              alt="Horse Image">
 

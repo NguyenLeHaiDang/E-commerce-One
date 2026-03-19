@@ -1,5 +1,6 @@
 package com.horstore.service;
 
+import com.horstore.dto.UserDto;
 import com.horstore.dto.UserRegistrationDto;
 import com.horstore.entity.User;
 
@@ -21,4 +22,11 @@ public interface UserService {
     void toggleUserStatus(Integer id);
 
     void deleteUser(Integer id);
+
+    // ... Các hàm cũ ...
+
+    // Thêm 3 hàm mới cho phần Admin DTO
+    List<UserDto> getAllUserDtos();
+    UserDto saveOrUpdateAdmin(UserDto dto);
+    void setUserStatus(Integer id, boolean status);
 }
