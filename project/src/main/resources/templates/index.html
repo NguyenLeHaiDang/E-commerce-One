@@ -61,7 +61,7 @@
                     <p class="text-sm font-bold text-slate-800 truncate" th:text="${email}">user@example.com</p>
                 </div>
 
-                <a href="javascript:void(0)" onclick="toggleProfileModal(true)" class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                <a th:href="@{/account}" class="flex items-center space-x-3 px-6 py-2.5 text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
                     <i class="fas fa-user-circle w-5 text-amber-600"></i>
                     <span>My Profile</span>
                 </a>
@@ -174,7 +174,6 @@
 <section id="about" class="bg-slate-900 py-32 text-white">
     <div class="container mx-auto px-10 grid lg:grid-cols-2 gap-24 items-center">
         <div class="relative">
-            <div class="absolute -top-4 -left-4 w-full h-full border-2 border-amber-600 rounded-3xl z-0"></div>
             <img th:src="@{/assets/about.jpg}" class="relative z-10 rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition duration-700" alt="About">
         </div>
         <div>
