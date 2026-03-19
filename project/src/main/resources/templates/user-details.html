@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>My Account - Horstore</title>
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+    </head>
+
+    <body class="bg-slate-900 min-h-screen text-slate-200">
+
+        <!-- HEADER (reused style) -->
+        <nav class="bg-white shadow-sm px-6 md:px-10 py-4 flex justify-between items-center">
+            <a th:href="@{/}">
+                <img th:src="@{/assets/logo.png}" class="h-10 object-contain">
+            </a>
+
+            <div class="flex items-center space-x-6">
+                <span class="text-sm font-bold text-slate-600" th:text="${user.fullName}">User</span>
+                <a th:href="@{/logout}" class="text-red-500 font-bold text-sm hover:underline">Logout</a>
+            </div>
+        </nav>
+
+        <!-- MAIN -->
+        <main class="max-w-5xl mx-auto py-16 px-6">
+
+            <div class="bg-white text-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+
+                <!-- HEADER -->
+                <div class="bg-slate-800 px-10 py-8 text-white">
+                    <h2 class="text-3xl font-black uppercase tracking-wider">Account Settings</h2>
+                    <p class="text-sm text-slate-300 mt-2">Manage your personal information</p>
+                </div>
+
+                <!-- FORM -->
+                <form th:action="@{/account/update}" th:object="${user}" method="post" class="p-10 space-y-8">
+
+                    <input type="hidden" th:field="*{userId}">
+
+                    <!-- PROFILE INFO -->
+                    <div class="grid md:grid-cols-2 gap-8">
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2">Full Name</label>
+                            <input type="text" th:field="*{fullName}"
+                                   class="w-full px-5 py-4 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2">Email Address</label>
+                            <input type="email" th:field="*{email}" readonly
+                                   class="w-full px-5 py-4 rounded-xl border border-gray-200 bg-gray-100 cursor-not-allowed">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2">Phone Number</label>
+                            <input type="text" th:field="*{phone}"
+                                   class="w-full px-5 py-4 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2">Address</label>
+                            <input type="text" th:field="*{address}"
+                                   class="w-full px-5 py-4 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- ACCOUNT STATUS -->
+                    <div class="border-t border-gray-200 pt-8">
+                        <h3 class="font-black text-lg mb-6 uppercase">Account Details</h3>
+
+                        <div class="grid md:grid-cols-2 gap-8">
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2">Account Status</label>
+                                <div class="flex items-center space-x-3">
+                                    <span th:if="*{isActive}" class="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold uppercase">Active</span>
+                                    <span th:unless="*{isActive}" class="px-4 py-2 bg-red-100 text-red-700 rounded-full text-xs font-bold uppercase">Inactive</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2">Roles</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <span th:each="r : *{roles}"
+                                          th:text="${r.roleName}"
+                                          class="px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase">
+                                        ROLE
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- PASSWORD CHANGE -->
+                    <div class="border-t border-gray-200 pt-8">
+                        <h3 class="font-black text-lg mb-6 uppercase">Change Password</h3>
+
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2">New Password</label>
+                                <input type="password" name="newPassword"
+                                       class="w-full px-5 py-4 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2">Confirm Password</label>
+                                <input type="password" name="confirmPassword"
+                                       class="w-full px-5 py-4 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="pt-10 flex justify-end">
+                        <button type="button" onclick="toggleModal('otpModal', true)"
+                                class="bg-amber-600 text-white px-10 py-4 rounded-2xl font-black uppercase text-xs">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+            <div id="otpModal"
+                 class="hidden fixed inset-0 z-[150] bg-slate-950/90 backdrop-blur-md items-center justify-center p-4">
+                <div class="bg-white w-full max-w-md rounded-[2.5rem] p-10 shadow-2xl text-center relative">
+                    <button type="button"
+                            onclick="toggleModal('otpModal', false)"
+                            class="absolute top-6 right-6 text-slate-300 hover:text-slate-800 transition">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+
+                    <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-envelope-open-text text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-800 uppercase italic tracking-tight mb-2">Verify Your Email</h3>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-8">We sent a 6-digit code to your
+                        inbox</p>
+
+                    <form th:action="@{/verify-otp}" method="post" class="space-y-6">
+                        <input type="text" name="userOtp" maxlength="6" required
+                               placeholder="000000"
+                               class="w-full text-center text-3xl tracking-[0.5em] font-black py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:border-amber-500 outline-none transition-all placeholder:text-slate-200">
+
+                        <div th:if="${otpError}"
+                             class="p-3 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-xl animate-shake">
+                            <i class="fas fa-exclamation-triangle mr-2"></i> <span th:text="${otpError}"></span>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-slate-900 text-white font-black py-4 rounded-2xl hover:bg-amber-600 transition shadow-xl uppercase tracking-widest text-xs">
+                            Verify & Register
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+        
+        <!-- FOOTER -->
+        <footer class="bg-slate-950 py-10 mt-20">
+            <div class="container mx-auto px-10 text-center">
+                <img th:src="@{/assets/logo-footer.png}" class="h-10 mx-auto opacity-40 mb-6">
+                <p class="text-gray-600 text-xs font-bold uppercase tracking-widest">
+                    © 2026 Horstore Legacy Group
+                </p>
+            </div>
+        </footer>
+        
+        <script>
+            function toggleModal(id, show) {
+                const modal = document.getElementById(id);
+                if (!modal)
+                    return;
+
+                if (show) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        </script>
+        
+    </body>
+</html>

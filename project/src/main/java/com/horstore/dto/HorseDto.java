@@ -1,6 +1,5 @@
 package com.horstore.dto;
 
-
 import lombok.Data;
 import java.math.BigDecimal;
 
@@ -11,10 +10,12 @@ public class HorseDto {
 
     private String name;
 
-    private Long breedId;
+    // Sửa Long -> Integer để khớp với bảng Horse_Breeds (INT)
+    private Integer breedId;
     private String breedName;
 
-    private Long genderId;
+    // Sửa Long -> Integer để khớp với bảng Horse_Genders (INT)
+    private Integer genderId;
     private String genderName;
 
     private Integer age;
@@ -23,15 +24,24 @@ public class HorseDto {
 
     private String color;
 
+    // stableId giữ nguyên Long vì bảng Stables dùng BIGINT
     private Long stableId;
     private String stableName;
+    private String stableLocation;
 
     private BigDecimal price;
 
+    // Thêm statusId để backend nhận dữ liệu từ Frontend khi lưu mới/cập nhật
+    private Integer statusId;
     private String status;
+
+    private String description;
 
     private String imageUrl;
 
-    private String description;
-}
+    private Integer disciplineId;
+    private String disciplineName;
 
+    private Integer typeId;
+    private String typeName;
+}

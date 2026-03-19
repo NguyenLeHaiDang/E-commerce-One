@@ -16,7 +16,8 @@
         <aside class="w-72 bg-slate-900 text-white flex flex-col shadow-2xl z-50">
             <div class="p-8 border-b border-slate-800">
                 <h1 class="mb-2">
-                    <img th:src="@{/assets/logo-footer.png}" alt="Horstore Logo" class="h-10 w-auto object-contain">
+                    <a th:href="@{/home}">
+                        <img th:src="@{/assets/logo-footer.png}" alt="Horstore Logo" class="h-10 w-auto object-contain"></a>
                 </h1>
                 <p class="text-[10px] text-slate-400 tracking-[0.2em] uppercase font-bold">Admin Dashboard</p>
             </div>
@@ -120,10 +121,10 @@
                         <select id="filterBreed" onchange="filterHorses()"
                                 class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
                             <option value="">All Breeds</option>
-                            <option value="Arabian">Arabian</option>
-                            <option value="Thoroughbred">Thoroughbred</option>
-                            <option value="Friesian">Friesian</option>
-                            <option value="Clydesdale">Clydesdale</option>
+                            <option th:each="breed : ${breeds}"
+                                    th:value="${breed.name}"
+                                    th:text="${breed.name}">
+                            </option>
                         </select>
 
                         <select id="filterStatus" onchange="filterHorses()"
@@ -151,45 +152,12 @@
                                 <th class="px-8 py-5 text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 text-sm">
-                            <tr class="hover:bg-slate-50 transition" th:each="horse : ${horses}">
-                                <td class="px-8 py-6 flex items-center space-x-4">
-                                    <div class="w-14 h-14 bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
-                                        <img th:src="${horse.images != null and !horse.images.isEmpty()} ? @{${horse.images[0].imageUrl}}
-        : 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=150'" class="w-full h-full object-cover" >
-                                    </div>
-                                    <div>
-                                        <p class="font-black text-slate-800" th:text="${horse.name}">Thunder</p>
-                                        <span class="px-2 py-0.5 bg-green-100 text-green-600 rounded text-[9px] font-black uppercase"  th:text="${horse.status.name}">Available</span>
-                                    </div>
-                                </td>
-                                <td class="px-8 py-6">
-                                    <p class="font-bold text-slate-700" th:text="${horse.breed.name}">Arabian</p>
-                                    <p class="text-[10px] text-amber-600 font-black uppercase tracking-tighter" th:text="${horse.gender.name}">Stallion • 5 Yrs</p>
-                                </td>
-                                <td class="px-8 py-6">
-                                    <p class="font-bold text-slate-600" th:text="${horse.height}">1.60m</p>
-                                    <p class="text-xs text-gray-400" th:text="${horse.color}">Midnight Black</p>
-                                </td>
-                                <td class="px-8 py-6">
-                                    <p class="font-black text-slate-900" th:text="'$' + ${horse.price}">$12,000.00</p>
-                                </td>
-                                <td class="px-8 py-6">
-                                    <p class="font-bold text-slate-600 italic" th:text="${horse.stable.name}">Stable A</p>
-                                    <p class="text-[9px] text-gray-400 uppercase">North Wing</p>
-                                </td>
-                                <td class="px-8 py-6 text-right">
-                                    <div class="flex justify-end space-x-2">
-                                        <button onclick="openEditModal({...})"
-                                                class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-amber-500 hover:text-white transition">
-                                            <i class="fas fa-pen-nib"></i>
-                                        </button>
-                                        <button class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-red-500 hover:text-white transition">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
+                        <tbody id="horseTable" class="divide-y divide-gray-100 text-sm">
+                        <tr>
+                            <td colspan="6" class="px-8 py-10 text-center text-gray-400 font-bold">
+                                <i class="fas fa-spinner fa-spin mr-2"></i> Loading inventory...
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
@@ -212,8 +180,7 @@
 
                 <form id="horseForm" class="p-10 overflow-y-auto custom-scroll grid grid-cols-3 gap-6">
                     <div class="col-span-3">
-                        <label class="block text-[10px] font-black uppercase text-gray-400 tracking-widest mb-2">Primary
-                            Portrait</label>
+                        <label class="block text-[10px] font-black uppercase text-gray-400 tracking-widest mb-2">Primary Portrait (Image URL)</label>
                         <div class="flex items-center space-x-6">
                             <div id="preview-container"
                                  class="w-28 h-28 bg-gray-50 rounded-[2rem] border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
@@ -221,21 +188,17 @@
                                 <img id="image-preview" src="#" class="hidden w-full h-full object-cover">
                             </div>
                             <div class="flex-1">
-                                <div
-                                    class="relative group cursor-pointer border-2 border-dashed border-gray-200 rounded-3xl p-6 text-center hover:bg-amber-50/50 hover:border-amber-300 transition-all">
-                                    <input type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer"
-                                           onchange="previewImage(event)">
-                                    <i class="fas fa-cloud-upload-alt text-amber-600 text-xl mb-1"></i>
-                                    <p class="text-xs font-bold text-slate-700">Select Image File</p>
-                                    <p class="text-[9px] text-gray-400 uppercase tracking-widest">Square ratio recommended
-                                    </p>
-                                </div>
+                                <input type="url" name="imageUrl" id="imageUrlInput"
+                                       oninput="previewImageUrl(this.value)"
+                                       placeholder="Dán đường dẫn ảnh vào đây (VD: https://...)"
+                                       class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition shadow-sm">
+                                <p class="text-[9px] text-gray-400 uppercase tracking-widest mt-2 ml-1">Hình ảnh sẽ tự động hiển thị bên trái</p>
                             </div>
                         </div>
                     </div>
 
                     <input type="hidden" name="id">
-                    <input type="hidden" name="status_id" id="status_id_hidden" value="1">
+                    <input type="hidden" name="statusId" id="status_id_hidden" value="1">
 
                     <div class="col-span-1">
                         <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Full
@@ -246,22 +209,21 @@
                     <div class="col-span-1">
                         <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Breed
                             Type</label>
-                        <select name="breed_id"
-                                class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
-                            <option value="1">Arabian</option>
-                            <option value="2">Thoroughbred</option>
-                            <option value="6">Friesian</option>
-                            <option value="9">Clydesdale</option>
+                        <select name="breedId" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="">-- Select Breed --</option>
+                            <option th:each="item : ${breeds}"
+                                    th:value="${item.id}"
+                                    th:text="${item.name}"></option>
                         </select>
                     </div>
                     <div class="col-span-1">
                         <label
                             class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Gender</label>
-                        <select name="gender_id"
-                                class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
-                            <option value="1">Male / Stallion</option>
-                            <option value="2">Female / Mare</option>
-                            <option value="3">Gelding</option>
+                        <select name="genderId" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="">-- Select Gender --</option>
+                            <option th:each="item : ${genders}"
+                                    th:value="${item.id}"
+                                    th:text="${item.name}"></option>
                         </select>
                     </div>
 
@@ -285,14 +247,31 @@
                     </div>
 
                     <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Horse Type</label>
+                        <select name="typeId" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="">-- Select Type --</option>
+                            <option th:each="item : ${types}"
+                                    th:value="${item.id}"
+                                    th:text="${item.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Discipline</label>
+                        <select name="disciplineId" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="">-- Select Discipline --</option>
+                            <option th:each="item : ${disciplines}"
+                                    th:value="${item.id}"
+                                    th:text="${item.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
                         <label class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1 block">Stable
                             Wing</label>
-                        <select name="stable_id"
-                                class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
-                            <option value="1">Stable A (North)</option>
-                            <option value="2">Stable B (East)</option>
-                            <option value="3">Stable C (South)</option>
-                            <option value="4">Stable D (West)</option>
+                        <select name="stableId" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none">
+                            <option value="">-- Select Stable --</option>
+                            <option th:each="item : ${stables}"
+                                    th:value="${item.id}"
+                                    th:text="${item.name + ' (' + item.location + ')'}"></option>
                         </select>
                     </div>
                     <div class="col-span-2">

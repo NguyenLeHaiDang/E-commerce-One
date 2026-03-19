@@ -2,6 +2,10 @@ package com.horstore.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
+
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,8 +29,9 @@ public class Horse {
 
     private Double height;
 
-    private Double price;
+    private BigDecimal price;
 
+    @Column(columnDefinition = "NVARCHAR(MAX)")
     private String description;
 
     @Column(name = "created_at")
@@ -56,6 +61,7 @@ public class Horse {
     @JoinColumn(name = "stable_id")
     private Stable stable;
 
+    @BatchSize(size = 10)
     @OneToMany(mappedBy = "horse", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<HorseImage> images;
 }
