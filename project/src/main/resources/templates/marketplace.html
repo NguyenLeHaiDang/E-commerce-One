@@ -130,7 +130,7 @@
                      th:data-price="${horse.price}">
 
                     <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="${horse != null && horse.images != null && !horse.images.isEmpty() ? '/img/' + horse.images[0].imageUrl : '/assets/default-horse.jpg'}"
+                        <img th:src="${horse != null && horse.images != null && !horse.images.isEmpty() ? horse.images[0].imageUrl : '/assets/default-horse.jpg'}"
                              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                              alt="Horse Image">
                         <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">

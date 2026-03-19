@@ -108,7 +108,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
         <div th:each="h, stat : ${horses}" th:if="${stat.index < 6}" class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col">
             <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                <img th:src="${h.images != null && !h.images.isEmpty() ? '/img/' + h.images[0].imageUrl : '/assets/default-horse.jpg'}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Horse">
+                <img th:src="${h.images != null && !h.images.isEmpty() ? h.images[0].imageUrl : '/assets/default-horse.jpg'}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Horse">
                 <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl">
                     <p class="text-amber-600 font-black text-sm" th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
                 </div>
