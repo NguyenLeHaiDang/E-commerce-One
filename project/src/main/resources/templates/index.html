@@ -32,11 +32,6 @@
 
     <div class="hidden md:flex items-center space-x-8">
         <div class="flex space-x-8 font-bold uppercase text-[10px] tracking-widest text-slate-500">
-            <a sec:authorize="isAuthenticated() and hasAuthority('ROLE_ADMIN')"
-               href="/admin/dashboard"
-               class="hover:text-amber-600 transition">
-                Dashboard
-            </a>
             <a href="#home" class="hover:text-amber-600 transition">Home</a>
             <a th:href="@{/marketplace}" class="hover:text-amber-600 transition">Marketplace</a>
             <a href="#about" class="hover:text-amber-600 transition">About</a>
@@ -97,7 +92,7 @@
 
 <main id="marketplace" class="container mx-auto py-16 px-4 md:px-10">
     <div class="w-full">
-            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 border-b border-gray-100 pb-6">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 border-b border-gray-100 pb-6">
             <div>
                 <h2 class="text-2xl font-black text-slate-800 uppercase italic">Newest Arrivals</h2>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
@@ -114,56 +109,56 @@
             <div th:each="h, stat : ${horses}" th:if="${stat.index < 6}"
                  class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col">
 
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="${h.images != null && !h.images.isEmpty() ? '/img/' + h.images[0].imageUrl : '/assets/default-horse.jpg'}"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                             alt="Horse Image">
+                <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
+                    <img th:src="${h.images != null && !h.images.isEmpty() ? '/img/' + h.images[0].imageUrl : '/assets/default-horse.jpg'}"
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                         alt="Horse Image">
 
-                        <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
-                            <p class="text-amber-600 font-black text-sm"
-                               th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
+                    <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
+                        <p class="text-amber-600 font-black text-sm"
+                           th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
+                    </div>
+                </div>
+
+                <div class="p-7 flex-grow">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="max-w-[85%]">
+                            <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1"
+                               th:text="${h.breed?.name ?: 'Elite Breed'}">Breed</p>
+                            <h3 class="text-xl font-black text-slate-800 leading-tight line-clamp-1 italic" th:text="${h.name}">Horse Name</h3>
                         </div>
+                        <button class="text-slate-200 hover:text-red-500 transition-colors mt-1">
+                            <i class="fas fa-heart text-xl"></i>
+                        </button>
                     </div>
 
-                    <div class="p-7 flex-grow">
-                        <div class="flex justify-between items-start mb-4">
-                            <div class="max-w-[85%]">
-                                <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1"
-                                   th:text="${h.breed?.name ?: 'Elite Breed'}">Breed</p>
-                                <h3 class="text-xl font-black text-slate-800 leading-tight line-clamp-1 italic" th:text="${h.name}">Horse Name</h3>
-                            </div>
-                            <button class="text-slate-200 hover:text-red-500 transition-colors mt-1">
-                                <i class="fas fa-heart text-xl"></i>
-                            </button>
-                        </div>
-
-                        <div class="flex items-center space-x-5 text-slate-400 text-[10px] font-black uppercase tracking-widest">
+                    <div class="flex items-center space-x-5 text-slate-400 text-[10px] font-black uppercase tracking-widest">
                             <span class="flex items-center">
                                 <i class="fas fa-venus-mars mr-2 text-slate-300"></i>
                                 <span th:text="${h.gender?.name ?: 'N/A'}">Gender</span>
                             </span>
-                            <span class="flex items-center">
+                        <span class="flex items-center">
                                 <i class="fas fa-calendar-alt mr-2 text-slate-300"></i>
                                 <span th:text="${h.age + ' YRS'}">0 YRS</span>
                             </span>
-                        </div>
-                    </div>
-
-                    <div class="px-7 pb-7">
-                        <a th:href="@{/horse/{id}(id=${h.id})}"
-                           class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
-                            Inspect details
-                        </a>
                     </div>
                 </div>
-            </div>
 
-            <div th:if="${#lists.isEmpty(horses)}" class="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
-                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="fas fa-search text-2xl text-slate-200"></i>
+                <div class="px-7 pb-7">
+                    <a th:href="@{/horse/{id}(id=${h.id})}"
+                       class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
+                        Inspect details
+                    </a>
                 </div>
-                <p class="text-slate-400 font-black uppercase tracking-widest text-xs">No Results Found</p>
             </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(horses)}" class="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+            <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-search text-2xl text-slate-200"></i>
+            </div>
+            <p class="text-slate-400 font-black uppercase tracking-widest text-xs">No Results Found</p>
+        </div>
     </div>
 </main>
 
@@ -214,7 +209,7 @@
     <div class="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-4">
         <img th:src="@{/assets/logo-footer.png}" class="h-8 w-auto object-contain opacity-80">
         <p class="text-gray-400 text-[10px] font-black uppercase tracking-[0.3em] text-center">
-                © 2026 Horstore Legacy Group
+            © 2026 Horstore Legacy Group
         </p>
         <div class="flex items-center space-x-6 text-gray-400">
             <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"

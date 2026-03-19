@@ -101,12 +101,24 @@
         </section>
 
         <section class="mt-10">
-            <div class="flex items-end justify-between mb-6">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-8 gap-4">
                 <div>
                     <h2 class="text-xl md:text-2xl font-black text-slate-800 uppercase italic">Listings</h2>
                     <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
-                        Showing <span id="mkCount" class="text-amber-600 font-black">0</span> items
+                        Showing <span id="mkCount" class="text-amber-600 font-black" th:text="${totalItems}">0</span> total items
                     </p>
+                </div>
+
+                <div th:if="${totalPages > 1}" class="flex items-center gap-3">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Pages</p>
+                    <div class="flex gap-1.5">
+                        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                           th:href="@{/marketplace(page=${i}, keyword=${paramKeyword}, breedId=${paramBreed})}"
+                           th:text="${i + 1}"
+                           th:classappend="${i == currentPage} ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-gray-200 hover:border-amber-500'"
+                           class="w-8 h-8 flex items-center justify-center rounded-lg border font-black text-[10px] transition shadow-sm">
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -118,9 +130,9 @@
                      th:data-price="${horse.price}">
 
                     <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="${not #lists.isEmpty(horse.images)} ? @{${horse.images[0].imageUrl}} : @{/assets/default-horse.jpg}"
+                        <img th:src="${horse != null && horse.images != null && !horse.images.isEmpty() ? '/img/' + horse.images[0].imageUrl : '/assets/default-horse.jpg'}"
                              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                             alt="Horse">
+                             alt="Horse Image">
                         <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
                             <p class="text-amber-600 font-black text-sm"
                                th:text="'$' + ${#numbers.formatInteger(horse.price, 0, 'COMMA')}">$0</p>
@@ -145,30 +157,20 @@
                 </div>
             </div>
 
-                <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col"
-                    data-name="Midnight Thunder" data-breed="Thoroughbred" data-price="9900">
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-                        <img th:src="@{/assets/default-horse.jpg}"
-                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                            alt="Horse">
-                        <div
-                            class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-white">
-                            <p class="text-amber-600 font-black text-sm">$9,900</p>
-                        </div>
-                    </div>
-                    <div class="p-7 flex-grow">
-                        <p class="text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 mb-1">Thoroughbred
-                        </p>
-                        <h3 class="text-xl font-black text-slate-800 leading-tight italic">Midnight Thunder</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-3">UI preview card</p>
-                    </div>
-                    <div class="px-7 pb-7">
-                        <a href="javascript:void(0)"
-                            class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase tracking-[0.2em] border border-slate-100">
-                            Inspect details
-                        </a>
-                    </div>
-                </div>
+            <div th:if="${totalPages > 1}" class="mt-16 flex justify-between items-center">
+                <a th:href="@{/marketplace(page=${currentPage - 1}, keyword=${paramKeyword}, breedId=${paramBreed})}"
+                   th:classappend="${currentPage == 0} ? 'invisible' : ''"
+                   class="group flex items-center gap-3 px-8 py-4 rounded-2xl border border-gray-200 text-slate-900 font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-900 hover:text-white transition-all shadow-sm">
+                    <i class="fas fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
+                    <span>Previous Page</span>
+                </a>
+
+                <a th:href="@{/marketplace(page=${currentPage + 1}, keyword=${paramKeyword}, breedId=${paramBreed})}"
+                   th:classappend="${currentPage + 1 == totalPages} ? 'invisible' : ''"
+                   class="group flex items-center gap-3 px-8 py-4 rounded-2xl border border-gray-200 text-slate-900 font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-900 hover:text-white transition-all shadow-sm">
+                    <span>Next Page</span>
+                    <i class="fas fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                </a>
             </div>
         </section>
     </main>
@@ -217,9 +219,16 @@
         }
 
         function mkUpdateCount() {
-            const countEl = document.getElementById('mkCount');
-            if (countEl) countEl.textContent = String(mkVisibleCards().length);
-        }
+    const countEl = document.getElementById('mkCount');
+    if (!countEl) return;
+
+    // Only let JS take over the count if there is text in the search bar
+    const keyword = document.getElementById('mkSearch').value;
+    if (keyword.length > 0) {
+        countEl.textContent = String(mkVisibleCards().length);
+    }
+    // Otherwise, it keeps the 'totalItems' value sent from your Java Controller
+}
 
         function mkReset() {
             document.getElementById('mkSearch').value = '';
