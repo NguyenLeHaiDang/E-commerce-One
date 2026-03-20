@@ -21,31 +21,42 @@
         <div class="flex-1 overflow-y-auto p-10 bg-gray-50">
             <div class="max-w-7xl mx-auto space-y-10">
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <i class="fas fa-horse text-amber-600 text-2xl mb-4"></i>
-                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Live Inventory</p>
-                        <h3 class="text-3xl font-black text-slate-800" th:text="${totalHorses} + ' Steeds'">18 Steeds
-                        </h3>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <i class="fas fa-hand-holding-dollar text-green-600 text-2xl mb-4"></i>
-                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Revenue (Feb)</p>
-                        <h3 class="text-3xl font-black text-slate-800" th:text="'$' + ${revenue}">$30,500</h3>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <i class="fas fa-calendar-check text-blue-600 text-2xl mb-4"></i>
-                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Appointments</p>
-                        <h3 class="text-3xl font-black text-slate-800" th:text="${totalBookings} + ' New'">12 New</h3>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <i class="fas fa-star text-purple-600 text-2xl mb-4"></i>
-                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Active Leads</p>
-                        <h3 class="text-3xl font-black text-slate-800" th:text="${totalLeads} + ' Requests'">09 Requests
-                        </h3>
-                    </div>
-                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
+                    <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-horse text-amber-600 text-xl"></i>
+                            </div>
+                            <span class="text-[10px] font-black text-green-500 bg-green-50 px-2 py-1 rounded-lg">+12%</span>
+                        </div>
+                        <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Live Inventory</p>
+                        <h3 class="text-3xl font-black text-slate-800 mt-1" th:text="${totalHorses} + ' Steeds'">18 Steeds</h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-hand-holding-dollar text-green-600 text-xl"></i>
+                            </div>
+                            <span class="text-[10px] font-black text-green-500 bg-green-50 px-2 py-1 rounded-lg">Stable</span>
+                        </div>
+                        <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Revenue (Feb)</p>
+                        <h3 class="text-3xl font-black text-slate-800 mt-1" th:text="'$' + ${#numbers.formatDecimal(revenue, 0, 'COMMA', 0, 'POINT')}">$30,500</h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-calendar-check text-blue-600 text-xl"></i>
+                            </div>
+                            <span class="text-[10px] font-black text-blue-500 bg-blue-50 px-2 py-1 rounded-lg">Active</span>
+                        </div>
+                        <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Appointments</p>
+                        <h3 class="text-3xl font-black text-slate-800 mt-1" th:text="${totalBookings} + ' New'">12 New</h3>
+                    </div>
+
+                </div>
                 <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div class="p-8 border-b border-gray-50 flex justify-between items-center">
                         <h3 class="text-xl font-black uppercase tracking-tight flex items-center">
@@ -85,16 +96,6 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
-
-                <div
-                    class="flex justify-between items-center bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-                    <h3 class="text-xl font-black uppercase tracking-tight">Current Listings</h3>
-                    <button
-                        class="bg-slate-900 text-white flex items-center space-x-2 px-6 py-3 rounded-xl font-black text-xs uppercase hover:bg-amber-600 transition shadow-lg">
-                        <i class="fas fa-plus"></i>
-                        <span>Add New Steed</span>
-                    </button>
                 </div>
 
             </div>

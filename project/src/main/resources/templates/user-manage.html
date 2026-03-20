@@ -1,186 +1,205 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Management - Horstore Admin</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-        <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
-        <link rel="stylesheet" th:href="@{/css/admin.css}">
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management - Horstore Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
 
-    <body class="bg-gray-100 flex h-screen text-slate-900 overflow-hidden font-sans">
+<body class="bg-gray-100 flex h-screen text-slate-900 overflow-hidden font-sans">
 
-        <aside class="w-72 bg-slate-900 text-white flex flex-col shadow-2xl z-50">
-            <div class="p-8 border-b border-slate-800">
-                <h1 class="mb-2">
-                    <a th:href="@{/home}">
-                        <img th:src="@{/assets/logo-footer.png}" alt="Horstore Logo" class="h-10 w-auto object-contain"></a>
-                </h1>
-                <p class="text-[10px] text-slate-400 tracking-[0.2em] uppercase font-bold">Admin Dashboard</p>
+<aside class="w-72 bg-slate-900 text-white flex flex-col shadow-2xl z-50">
+    <div class="p-8 border-b border-slate-800">
+        <h1 class="mb-2">
+            <a th:href="@{/home}">
+                <img th:src="@{/assets/logo-footer.png}" alt="Horstore Logo" class="h-10 w-auto object-contain"></a>
+        </h1>
+        <p class="text-[10px] text-slate-400 tracking-[0.2em] uppercase font-bold">Admin Dashboard</p>
+    </div>
+    <nav class="flex-1 px-4 py-6 space-y-2">
+        <a th:href="@{/admin/dashboard}"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300">
+            <i class="fas fa-th-large"></i> <span class="font-bold">Overview</span>
+        </a>
+        <a th:href="@{/admin/horses}"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:bg-slate-800">
+            <i class="fas fa-horse"></i> <span class="font-bold">Manage Horses</span>
+        </a>
+        <a th:href="@{/admin/inquiries}"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400 relative">
+            <i class="fas fa-envelope"></i> <span class="font-bold">Inquiries</span>
+        </a>
+        <a href="#"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
+            <i class="fas fa-file-contract"></i> <span class="font-bold">Contracts</span>
+        </a>
+        <a th:href="@{/admin/bookings}"
+           class="sidebar-link flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
+            <i class="fas fa-calendar-check w-5 text-center"></i>
+            <span class="font-bold">Bookings</span>
+        </a>
+        <a th:href="@{/admin/users}"
+           class="sidebar-link flex active items-center space-x-4 p-4 rounded-lg text-slate-400 hover:bg-slate-800">
+            <i class="fas fa-user-shield"></i> <span class="font-bold">User Management</span>
+        </a>
+    </nav>
+    <div class="p-6 border-t border-slate-800">
+        <a href="/" class="flex items-center space-x-3 text-slate-400 hover:text-white transition italic text-sm">
+            <i class="fas fa-arrow-left"></i> <span>Back to Homepage</span>
+        </a>
+    </div>
+</aside>
+
+<main class="flex-1 flex flex-col overflow-hidden">
+    <header th:replace="~{admin-header :: adminHeader(pageTitle='Access Directory')}"
+            th:with="extraButtons=~{:: .user-actions}">
+
+        <div class="user-actions">
+            <button onclick="openUserModal('ADMIN')"
+                    class="bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-amber-600 transition-all shadow-xl flex items-center">
+                <i class="fas fa-shield-alt mr-3 text-amber-500"></i>
+                Authorize Admin
+            </button>
+        </div>
+    </header>
+    <div class="flex-1 overflow-y-auto p-10 custom-scroll">
+        <div class="mb-8 flex flex-wrap gap-4 items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+                <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <input type="text" id="userSearch" onkeyup="filterUsers()"
+                       placeholder="Search by name, email or phone..."
+                       class="w-full bg-white border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition shadow-sm">
             </div>
-            <nav class="flex-1 px-4 py-6 space-y-2">
-                <a th:href="@{/admin/dashboard}"
-                   class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300">
-                    <i class="fas fa-th-large"></i> <span class="font-bold">Overview</span>
-                </a>
-                <a th:href="@{/admin/horses}"
-                   class="sidebar-link flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:bg-slate-800">
-                    <i class="fas fa-horse"></i> <span class="font-bold">Manage Horses</span>
-                </a>
-                <a th:href="@{/admin/inquiries}"
-                   class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400 relative">
-                    <i class="fas fa-envelope"></i> <span class="font-bold">Inquiries</span>
-                </a>
-                <a href="#"
-                   class="sidebar-link flex items-center space-x-4 p-4 rounded-lg transition-all duration-300 text-slate-400">
-                    <i class="fas fa-file-contract"></i> <span class="font-bold">Contracts</span>
-                </a>
-                <a th:href="@{/admin/bookings}"
-                   class="sidebar-link flex items-center space-x-4 p-4 rounded-lg text-slate-400 hover:text-white transition-all duration-300">
-                    <i class="fas fa-calendar-check w-5 text-center"></i>
-                    <span class="font-bold">Bookings</span>
-                </a>
-                <a th:href="@{/admin/users}"
-                   class="sidebar-link flex active items-center space-x-4 p-4 rounded-lg text-slate-400 hover:bg-slate-800">
-                    <i class="fas fa-user-shield"></i> <span class="font-bold">User Management</span>
-                </a>
-            </nav>
-            <div class="p-6 border-t border-slate-800">
-                <a href="/" class="flex items-center space-x-3 text-slate-400 hover:text-white transition italic text-sm">
-                    <i class="fas fa-arrow-left"></i> <span>Back to Homepage</span>
-                </a>
-            </div>
-        </aside>
 
-        <main class="flex-1 flex flex-col overflow-hidden">
-            <header th:replace="~{admin-header :: adminHeader(pageTitle='Access Directory')}"
-                    th:with="extraButtons=~{:: .user-actions}">
+            <div class="flex items-center space-x-3">
+                <select id="filterRole" onchange="filterUsers()"
+                        class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                    <option value="">All Roles</option>
+                    <option th:each="role : ${roles}"
+                            th:value="${#strings.replace(role.roleName, 'ROLE_', '')}"
+                            th:text="${#strings.replace(role.roleName, 'ROLE_', '') + ' Only'}">
+                    </option>
+                </select>
 
-                <div class="user-actions">
-                    <button onclick="openUserModal('ADMIN')"
-                            class="bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-amber-600 transition-all shadow-xl flex items-center">
-                        <i class="fas fa-shield-alt mr-3 text-amber-500"></i>
-                        Authorize Admin
-                    </button>
-                </div>
-            </header>
-            <div class="flex-1 overflow-y-auto p-10 custom-scroll">
-                <div class="mb-8 flex flex-wrap gap-4 items-center justify-between">
-                    <div class="relative flex-1 max-w-md">
-                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                        <input type="text" id="userSearch" onkeyup="filterUsers()"
-                               placeholder="Search by name, email or phone..."
-                               class="w-full bg-white border border-gray-200 rounded-2xl pl-12 pr-5 py-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-500 transition shadow-sm">
-                    </div>
+                <select id="filterStatus" onchange="filterUsers()"
+                        class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
 
-                    <div class="flex items-center space-x-3">
-                        <select id="filterRole" onchange="filterUsers()"
-                                class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
-                            <option value="">All Roles</option>
-                            <option th:each="role : ${roles}"
-                                    th:value="${#strings.replace(role.roleName, 'ROLE_', '')}"
-                                    th:text="${#strings.replace(role.roleName, 'ROLE_', '') + ' Only'}">
-                            </option>
-                        </select>
-
-                        <select id="filterStatus" onchange="filterUsers()"
-                                class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-[11px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer">
-                            <option value="">All Status</option>
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                        </select>
-
-                        <button onclick="resetUserFilters()" class="text-gray-400 hover:text-amber-600 transition p-2">
-                            <i class="fas fa-redo-alt text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <thead
-                            class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
-                            <tr>
-                                <th class="px-8 py-5">Profile & Identity</th>
-                                <th class="px-8 py-5">Access Level</th>
-                                <th class="px-8 py-5">Contact Info</th>
-                                <th class="px-8 py-5">Account Status</th>
-                                <th class="px-8 py-5 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="userTable" class="divide-y divide-gray-100 text-sm">
-                        <tr><td colspan="5" class="px-8 py-10 text-center text-gray-400">Loading users...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
-        <div id="userModal"
-             class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden transform transition-all">
-                <div class="p-8 border-b border-gray-50 flex justify-between items-center bg-slate-50">
-                    <div>
-                        <h3 id="modalTitle" class="text-xl font-black text-slate-900 uppercase tracking-tighter">Manage
-                            Account</h3>
-                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">Horstore Internal
-                            Directory</p>
-                    </div>
-                    <button onclick="closeModal()" class="text-gray-400 hover:text-red-500 transition">
-                        <i class="fas fa-times text-xl"></i>
-                    </button>
-                </div>
-
-                <form id="userForm" method="POST" class="p-8 space-y-5">
-                    <input type="hidden" name="id" id="userId">
-                    <input type="hidden" name="role" id="userRole">
-
-                    <div class="space-y-4">
-                        <div>
-                            <label
-                                class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Full
-                                Name</label>
-                            <input type="text" name="fullName" id="fName" required
-                                   class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label
-                                    class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Email</label>
-                                <input type="email" name="email" id="fEmail" required
-                                       class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
-                            </div>
-                            <div>
-                                <label
-                                    class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Phone</label>
-                                <input type="text" name="phone" id="fPhone"
-                                       class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label id="passLabel"
-                                   class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Password</label>
-                            <div class="relative">
-                                <input type="password" name="password" id="fPassword"
-                                       class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
-                                <i class="fas fa-shield-alt absolute right-5 top-4 text-gray-200"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-6">
-                        <button type="submit"
-                                class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-amber-600 transition-all shadow-xl shadow-slate-200">
-                            Confirm Changes
-                        </button>
-                    </div>
-                </form>
+                <button onclick="resetUserFilters()" class="text-gray-400 hover:text-amber-600 transition p-2">
+                    <i class="fas fa-redo-alt text-xs"></i>
+                </button>
             </div>
         </div>
-        <script th:src="@{/js/user-manage.js}"></script>
-    </body>
+        <div class="mb-8 flex items-center space-x-4">
+            <div class="flex items-center space-x-3 bg-white px-5 py-3 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                <p class="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">
+                    Registered Users:
+                    <span id="totalUserBadge" class="text-slate-900 ml-2 text-xs" th:text="${totalUsers}">14</span>
+                </p>
+            </div>
+
+            <div id="filterCountContainer"
+                 class="flex items-center space-x-3 bg-amber-50 px-5 py-3 rounded-2xl border border-amber-100 shadow-sm">
+                <i class="fas fa-filter text-amber-600 text-[10px]"></i>
+                <p class="text-[10px] font-black uppercase tracking-[0.1em] text-amber-700">
+                    Matches: <span id="matchUserCount" class="ml-1 text-xs">0</span>
+                </p>
+            </div>
+        </div>
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead
+                        class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
+                <tr>
+                    <th class="px-8 py-5">Profile & Identity</th>
+                    <th class="px-8 py-5">Access Level</th>
+                    <th class="px-8 py-5">Contact Info</th>
+                    <th class="px-8 py-5">Account Status</th>
+                    <th class="px-8 py-5 text-right">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="userTable" class="divide-y divide-gray-100 text-sm">
+                <tr>
+                    <td colspan="5" class="px-8 py-10 text-center text-gray-400">Loading users...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<div id="userModal"
+     class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden transform transition-all">
+        <div class="p-8 border-b border-gray-50 flex justify-between items-center bg-slate-50">
+            <div>
+                <h3 id="modalTitle" class="text-xl font-black text-slate-900 uppercase tracking-tighter">Manage
+                    Account</h3>
+                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">Horstore Internal
+                    Directory</p>
+            </div>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-red-500 transition">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <form id="userForm" method="POST" class="p-8 space-y-5">
+            <input type="hidden" name="id" id="userId">
+            <input type="hidden" name="role" id="userRole">
+
+            <div class="space-y-4">
+                <div>
+                    <label
+                            class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Full
+                        Name</label>
+                    <input type="text" name="fullName" id="fName" required
+                           class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label
+                                class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Email</label>
+                        <input type="email" name="email" id="fEmail" required
+                               class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
+                    </div>
+                    <div>
+                        <label
+                                class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Phone</label>
+                        <input type="text" name="phone" id="fPhone"
+                               class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="passLabel"
+                           class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Password</label>
+                    <div class="relative">
+                        <input type="password" name="password" id="fPassword"
+                               class="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none transition font-bold text-sm">
+                        <i class="fas fa-shield-alt absolute right-5 top-4 text-gray-200"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <button type="submit"
+                        class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-amber-600 transition-all shadow-xl shadow-slate-200">
+                    Confirm Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/user-manage.js}"></script>
+</body>
 
 </html>
