@@ -56,50 +56,17 @@
         </aside>
 
         <main class="flex-1 flex flex-col overflow-hidden">
-            <header class="bg-white border-b border-gray-200 h-20 flex justify-between items-center px-10 shadow-sm shrink-0">
-                <h2 class="text-xl font-black uppercase tracking-tight text-slate-800">Access Directory</h2>
+            <header th:replace="~{admin-header :: adminHeader(pageTitle='Access Directory')}"
+                    th:with="extraButtons=~{:: .user-actions}">
 
-                <div class="flex items-center space-x-8">
+                <div class="user-actions">
                     <button onclick="openUserModal('ADMIN')"
-                            class="bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-amber-600 transition-all shadow-xl">
-                        <i class="fas fa-shield-alt mr-3 text-amber-500"></i> Authorize Admin
+                            class="bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-amber-600 transition-all shadow-xl flex items-center">
+                        <i class="fas fa-shield-alt mr-3 text-amber-500"></i>
+                        Authorize Admin
                     </button>
-
-                    <div class="h-10 w-px bg-gray-100"></div>
-
-                    <div class="relative group">
-                        <button
-                            class="flex items-center space-x-4 focus:outline-none py-2 pl-4 pr-2 rounded-2xl hover:bg-gray-50 transition-all duration-300">
-                            <div class="text-right">
-                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-tight">
-                                    Master Admin</p>
-                                <p class="text-sm font-black text-slate-800 flex items-center justify-end leading-tight">
-                                    Farm Owner <i
-                                        class="fas fa-chevron-down ml-2 text-[10px] text-gray-400 group-hover:text-amber-600 transition-colors"></i>
-                                </p>
-                            </div>
-                            <div
-                                class="w-11 h-11 bg-amber-600 rounded-xl flex items-center justify-center border-2 border-amber-100 shadow-sm">
-                                <span class="text-white font-black text-base tracking-tighter">AD</span>
-                            </div>
-                        </button>
-
-                        <div
-                            class="absolute right-0 w-64 mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[100] transform translate-y-2 group-hover:translate-y-0">
-                            <div class="px-6 py-4 border-b border-gray-50 mb-2">
-                                <p class="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Signed in as</p>
-                                <p class="text-sm font-bold text-slate-800 truncate">admin_owner@horstore.com</p>
-                            </div>
-                            <div class="h-px bg-gray-100 my-2 mx-6"></div>
-                            <a href="/logout"
-                               class="flex items-center space-x-3 px-6 py-4 text-sm font-black text-red-500 hover:bg-red-50 transition uppercase tracking-tighter">
-                                <i class="fas fa-power-off w-5 text-center"></i> <span>Logout System</span>
-                            </a>
-                        </div>
-                    </div>
                 </div>
             </header>
-
             <div class="flex-1 overflow-y-auto p-10 custom-scroll">
                 <div class="mb-8 flex flex-wrap gap-4 items-center justify-between">
                     <div class="relative flex-1 max-w-md">
