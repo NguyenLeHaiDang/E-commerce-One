@@ -13,14 +13,10 @@ public interface HorseRepository extends JpaRepository<Horse, Long> {
 
     // 1. Keep this for cases where you want ALL horses without pagination
     @Query("""
-    SELECT DISTINCT h FROM Horse h
-    LEFT JOIN FETCH h.images
-    LEFT JOIN FETCH h.breed
-    LEFT JOIN FETCH h.gender
-    LEFT JOIN FETCH h.stable
-    LEFT JOIN FETCH h.status
-""")
-    List<Horse> findAllWithDetails();
+        SELECT DISTINCT h FROM Horse h
+        LEFT JOIN FETCH h.images
+    """)
+    List<Horse> findAllWithImages();
 
     // 2. This is the one used by your new HomeController for the 10-per-page list
     @EntityGraph(attributePaths = {"breed", "gender", "type", "status"})
