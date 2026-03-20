@@ -256,3 +256,4 @@ async function loadHorses() {
 }
 
 window.onload = loadHorses;
+

@@ -101,6 +101,21 @@
                 </button>
             </div>
         </div>
+        <div class="px-10 mb-6 flex items-center space-x-4">
+            <div class="flex items-center space-x-2 bg-white px-4 py-2 rounded-xl border border-gray-100 shadow-sm">
+                <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                <p class="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">
+                    Total Inventory: <span id="totalHorseBadge" class="text-slate-900 ml-1" th:text="${totalHorses}">0</span>
+                </p>
+            </div>
+
+            <div class="flex items-center space-x-2 bg-white px-4 py-2 rounded-xl border border-gray-100 shadow-sm">
+                <i class="fas fa-check-circle text-green-500 text-[10px]"></i>
+                <p class="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">
+                    Available: <span class="text-slate-900 ml-1">12</span>
+                </p>
+            </div>
+        </div>
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-gray-50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
