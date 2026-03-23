@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Inquiries | Horstore Legacy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-gray-50 text-slate-900">
+    <nav th:replace="~{header :: mainHeader}"></nav>
+
+    <main class="min-h-screen pt-32 pb-20">
+        <div class="container mx-auto px-4 md:px-10">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h1 class="text-4xl font-black text-slate-800 uppercase italic leading-tight">My Inquiries</h1>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-2">Track your interest
+                            in our premium legacy horses</p>
+                    </div>
+                    <a th:href="@{/horses}"
+                        class="text-[10px] font-black uppercase text-amber-600 hover:text-slate-900 transition tracking-widest">
+                        <i class="fas fa-plus mr-2"></i> New Inquiry
+                    </a>
+                </div>
+
+                <div class="grid lg:grid-cols-4 gap-8">
+                    <div th:replace="~{user-sidebar :: sidebar('inquiries')}"></div>
+
+                    <div class="lg:col-span-3 space-y-4">
+                        <div th:each="inquiry : ${inquiries}"
+                            class="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                            <div class="flex flex-wrap md:flex-nowrap items-center gap-6">
+                                <div
+                                    class="w-24 h-24 bg-slate-100 rounded-2xl overflow-hidden flex-shrink-0 shadow-inner">
+                                    <img th:src="@{${inquiry.horse.imageUrl}}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-grow">
+                                    <div class="flex items-center gap-3 mb-1">
+                                        <h3 class="text-lg font-black text-slate-800 italic uppercase"
+                                            th:text="${inquiry.horse.name}">Horse Name</h3>
+                                        <span
+                                            th:classappend="${inquiry.status == 'PENDING' ? 'bg-amber-50 text-amber-600' : (inquiry.status == 'RESPONDED' ? 'bg-blue-50 text-blue-600' : 'bg-green-50 text-green-600')}"
+                                            class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-tighter"
+                                            th:text="${inquiry.status}">Status</span>
+                                    </div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
+                                        Sent on <span
+                                            th:text="${#temporals.format(inquiry.createdAt, 'MMMM dd, yyyy')}">Date</span>
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                        <p class="text-xs text-slate-600 italic line-clamp-2"
+                                            th:text="${inquiry.message}">Message content...</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end gap-4 ml-auto min-w-[120px]">
+                                    <span class="text-amber-600 font-black text-sm"
+                                        th:text="${#numbers.formatCurrency(inquiry.horse.price)}">$0</span>
+                                    <a th:href="@{/profile/inquiries/{id}(id=${inquiry.id})}"
+                                        class="text-[9px] font-black uppercase tracking-widest bg-slate-900 text-white px-4 py-2 rounded-lg hover:bg-amber-600 transition shadow-sm">
+                                        Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(inquiries)}"
+                            class="bg-white rounded-[2.5rem] p-20 text-center border-2 border-dashed border-gray-200">
+                            <i class="fas fa-envelope-open text-slate-200 text-5xl mb-6"></i>
+                            <h3 class="text-xl font-black text-slate-800 uppercase italic">No Inquiries Found</h3>
+                            <a th:href="@{/horses}"
+                                class="inline-block mt-6 bg-slate-900 text-white font-black px-8 py-4 rounded-2xl hover:bg-amber-600 transition text-[10px] uppercase tracking-widest">Browse
+                                Collection</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{footer :: mainFooter}"></footer>
+</body>
+
+</html>

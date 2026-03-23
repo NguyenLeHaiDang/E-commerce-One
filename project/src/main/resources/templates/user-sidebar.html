@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div th:fragment="sidebar(activePage)" class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100 text-center">
+            <div class="relative w-32 h-32 mx-auto mb-6">
+                <img th:src="@{/assets/default-avatar.png}"
+                    class="w-full h-full rounded-full object-cover border-4 border-slate-50 shadow-inner" alt="User">
+                <div
+                    class="absolute bottom-0 right-0 bg-amber-600 text-white w-8 h-8 rounded-full flex items-center justify-center border-4 border-white">
+                    <i class="fas fa-crown text-[10px]"></i>
+                </div>
+            </div>
+            <h2 class="text-xl font-black text-slate-800" th:text="${user.fullName}">Alexander Pierce</h2>
+            <p class="text-[10px] font-black uppercase text-amber-500 tracking-widest" th:text="${user.email}">
+                alexander@royal.com</p>
+
+            <div class="mt-8 pt-8 border-t border-gray-50 space-y-4">
+                <div class="flex justify-between text-left">
+                    <span class="text-[10px] font-black text-slate-400 uppercase">Joined</span>
+                    <span class="text-[10px] font-black text-slate-800"
+                        th:text="${#temporals.format(user.createdAt, 'MMM yyyy')}">NOV 2025</span>
+                </div>
+                <div class="flex justify-between text-left">
+                    <span class="text-[10px] font-black text-slate-400 uppercase">Status</span>
+                    <span
+                        class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[9px] font-black uppercase">Verified</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-900 rounded-[2rem] p-4 text-white sticky top-32">
+            <nav class="space-y-1">
+                <a th:href="@{/profile}"
+                    th:classappend="${activePage == 'profile'} ? 'bg-white/10 text-amber-500' : 'text-gray-400 hover:bg-white/5'"
+                    class="flex items-center space-x-4 px-6 py-4 transition rounded-2xl font-bold text-xs uppercase tracking-widest">
+                    <i class="fas fa-user-circle"></i> <span>Personal Info</span>
+                </a>
+
+                <a th:href="@{/wishlist}"
+                    th:classappend="${activePage == 'wishlist'} ? 'bg-white/10 text-amber-500' : 'text-gray-400 hover:bg-white/5'"
+                    class="flex items-center space-x-4 px-6 py-4 transition rounded-2xl font-bold text-xs uppercase tracking-widest">
+                    <i class="fas fa-heart"></i> <span>Wishlist</span>
+                </a>
+
+                <a th:href="@{/inquiries}"
+                    th:classappend="${activePage == 'inquiries'} ? 'bg-white/10 text-amber-500' : 'text-gray-400 hover:bg-white/5'"
+                    class="flex items-center space-x-4 px-6 py-4 transition rounded-2xl font-bold text-xs uppercase tracking-widest">
+                    <i class="fas fa-envelope"></i> <span>My Inquiries</span>
+                </a>
+
+                <form th:action="@{/logout}" method="post" class="mt-4 pt-4 border-t border-white/5">
+                    <button type="submit"
+                        class="w-full flex items-center space-x-4 px-6 py-4 text-red-400 hover:bg-red-500/10 transition rounded-2xl font-bold text-xs uppercase tracking-widest">
+                        <i class="fas fa-sign-out-alt"></i> <span>Log Out</span>
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </div>
+</body>
+
+</html>
