@@ -34,15 +34,18 @@ public class HomeController {
 
         // 1. AUTHENTICATION & USER CONTEXT
         if (isUserLoggedIn(authentication)) {
+            String userEmail = getEmailFromAuthentication(authentication);
 
-            String email = getEmailFromAuthentication(authentication);
-            userRepository.findByEmail(email).ifPresent(user -> {
+            // Fix: Use the email string directly for the wishlist count
+            model.addAttribute("wishlistCount", wishlistRepository.countByUserEmail(userEmail));
+
+            // Load user profile details if present
+            userRepository.findByEmail(userEmail).ifPresent(user -> {
                 model.addAttribute("user", user);
                 model.addAttribute("name", user.getFullName());
                 model.addAttribute("email", user.getEmail());
                 model.addAttribute("phone", user.getPhone());
                 model.addAttribute("address", user.getAddress());
-                model.addAttribute("wishlistCount", wishlistRepository.countByUser(user));
             });
             model.addAttribute("photo", getPhotoUrl(authentication));
         } else {
