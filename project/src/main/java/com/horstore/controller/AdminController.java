@@ -27,6 +27,7 @@ public class AdminController {
     private final HorseTypeRepository typeRepository;
     private final StableRepository stableRepository;
     private final HorseStatusRepository statusRepository;
+    private final RoleRepository roleRepository;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, Authentication authentication) {
@@ -67,7 +68,7 @@ public class AdminController {
 
     @GetMapping("/users")
     public String manageUsers(Model model) {
-        // In the future, fetch from userService.findAll()
+        model.addAttribute("roles", roleRepository.findAll());
         return "user-manage";
     }
 }
