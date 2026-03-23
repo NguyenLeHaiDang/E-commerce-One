@@ -9,10 +9,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
     <style>
+        html {
+        scroll-behavior: smooth;
+        }
         .line-clamp-1 {
             display: -webkit-box;
             -webkit-line-clamp: 1;
@@ -51,8 +54,11 @@
     <img th:src="@{/assets/home.jpg}" class="absolute w-full h-full object-cover opacity-30 scale-105" alt="Hero">
     <div class="relative z-10 text-center px-4">
         <h2 class="text-4xl md:text-6xl font-black mb-4 uppercase tracking-tight">Elite Royal Steeds</h2>
-        <p class="text-lg text-gray-300 max-w-2xl mx-auto font-medium">Connecting passionate enthusiasts with the world's most prestigious lineages.</p>
-        <a href="#marketplace" class="inline-block mt-10 bg-amber-600 text-white px-10 py-4 rounded-full font-bold uppercase text-xs tracking-widest hover:bg-amber-700 transition shadow-xl transform hover:-translate-y-1">Explore Collection</a>
+        <p class="text-lg text-gray-300 max-w-2xl mx-auto font-medium">Connecting passionate enthusiasts with the
+            world's most prestigious lineages.</p>
+        <a href="#marketplace"
+           class="inline-block mt-10 bg-amber-600 text-white px-10 py-4 rounded-full font-bold uppercase text-xs tracking-widest hover:bg-amber-700 transition shadow-xl transform hover:-translate-y-1">Explore
+            Collection</a>
     </div>
 </header>
 
@@ -73,7 +79,9 @@
                     <i class="fas fa-chevron-right text-xs"></i>
                 </button>
             </div>
-            <a th:href="@{/marketplace}" class="bg-slate-900 text-white font-black px-6 py-3 rounded-2xl hover:bg-amber-600 transition text-[10px] uppercase tracking-[0.2em]">View all</a>
+            <a th:href="@{/marketplace}"
+               class="bg-slate-900 text-white font-black px-6 py-3 rounded-2xl hover:bg-amber-600 transition text-[10px] uppercase tracking-[0.2em]">View
+                all</a>
         </div>
     </div>
 
@@ -83,13 +91,16 @@
                 <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col h-full">
                     <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
                         <img th:src="${h.images != null && !h.images.isEmpty() ? h.images[0].imageUrl : '/assets/default-horse.jpg'}"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Horse">
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                             alt="Horse">
                         <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-4 py-2 rounded-2xl">
-                            <p class="text-amber-600 font-black text-sm" th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
+                            <p class="text-amber-600 font-black text-sm"
+                               th:text="${'$' + #numbers.formatDecimal(h.price, 0, 'COMMA', 0, 'POINT')}">$0</p>
                         </div>
                     </div>
                     <div class="p-7 flex-grow">
-                        <p class="text-[10px] font-black uppercase text-amber-500 mb-1" th:text="${h.breed?.name ?: 'Elite Breed'}">Breed</p>
+                        <p class="text-[10px] font-black uppercase text-amber-500 mb-1"
+                           th:text="${h.breed?.name ?: 'Elite Breed'}">Breed</p>
                         <h3 class="text-xl font-black text-slate-800 italic" th:text="${h.name}">Horse Name</h3>
                         <div class="mt-4 flex items-center space-x-5 text-slate-400 text-[10px] font-black uppercase">
                             <span><i class="fas fa-venus-mars mr-2"></i><span th:text="${h.gender?.name ?: 'N/A'}">Gender</span></span>
@@ -97,7 +108,9 @@
                         </div>
                     </div>
                     <div class="px-7 pb-7">
-                        <a th:href="@{/horse/{id}(id=${h.id})}" class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase border border-slate-100">Inspect details</a>
+                        <a th:href="@{/horse/{id}(id=${h.id})}"
+                           class="block w-full text-center bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-900 font-black py-4 rounded-2xl transition-all text-[10px] uppercase border border-slate-100">Inspect
+                            details</a>
                     </div>
                 </div>
             </div>
@@ -105,7 +118,8 @@
         <div class="swiper-pagination"></div>
     </div>
 
-    <div th:if="${#lists.isEmpty(horses)}" class="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+    <div th:if="${#lists.isEmpty(horses)}"
+         class="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
         <p class="text-slate-400 font-black uppercase tracking-widest text-xs">No Results Found</p>
     </div>
 </main>
@@ -113,12 +127,15 @@
 <section id="about" class="bg-slate-900 py-32 text-white">
     <div class="container mx-auto px-10 grid lg:grid-cols-2 gap-24 items-center">
         <div class="relative">
-            <img th:src="@{/assets/about.jpg}" class="relative z-10 rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition duration-700" alt="About">
+            <img th:src="@{/assets/about.jpg}"
+                 class="relative z-10 rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition duration-700"
+                 alt="About">
         </div>
         <div>
             <p class="text-amber-500 font-black uppercase tracking-[0.3em] text-xs mb-4">Our Heritage</p>
             <h2 class="text-5xl font-black mb-8 italic">Redefining the <br>Standard of Excellence</h2>
-            <p class="text-gray-400 text-lg leading-relaxed mb-10">Horstore represents the gold standard in premium trading, connecting elite lineages with appreciative owners.</p>
+            <p class="text-gray-400 text-lg leading-relaxed mb-10">Horstore represents the gold standard in premium
+                trading, connecting elite lineages with appreciative owners.</p>
             <div class="grid grid-cols-2 gap-6">
                 <div class="p-6 bg-white/5 rounded-2xl border border-white/10">
                     <p class="text-amber-500 font-black text-2xl mb-1">100%</p>
@@ -137,10 +154,16 @@
     <div class="container mx-auto px-4 text-center max-w-3xl">
         <h2 class="text-4xl font-bold mb-4 uppercase">Get In Touch</h2>
         <form class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-12">
-            <input type="text" placeholder="Your Name" class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
-            <input type="email" placeholder="Email Address" class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
-            <textarea placeholder="Tell us about your requirements..." class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50 md:col-span-2 h-32"></textarea>
-            <button type="button" class="md:col-span-2 bg-amber-600 text-white font-bold py-4 rounded-lg hover:bg-amber-700 transition shadow-xl uppercase tracking-widest">Send Inquiry</button>
+            <input type="text" placeholder="Your Name"
+                   class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
+            <input type="email" placeholder="Email Address"
+                   class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
+            <textarea placeholder="Tell us about your requirements..."
+                      class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50 md:col-span-2 h-32"></textarea>
+            <button type="button"
+                    class="md:col-span-2 bg-amber-600 text-white font-bold py-4 rounded-lg hover:bg-amber-700 transition shadow-xl uppercase tracking-widest">
+                Send Inquiry
+            </button>
         </form>
     </div>
 </section>
@@ -158,28 +181,35 @@
     </div>
 </footer>
 
-<div id="profileModal" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-xl flex items-center justify-center p-4">
+<div id="profileModal"
+     class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-xl flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-[3rem] p-12 relative shadow-2xl">
-        <button onclick="toggleProfileModal(false)" class="absolute top-8 right-8 text-slate-300 hover:text-slate-800 transition"><i class="fas fa-times text-2xl"></i></button>
+        <button onclick="toggleProfileModal(false)"
+                class="absolute top-8 right-8 text-slate-300 hover:text-slate-800 transition"><i
+                class="fas fa-times text-2xl"></i></button>
         <h3 class="text-2xl font-black text-slate-800 uppercase italic mb-10 text-center">Account Profile</h3>
         <form th:action="@{/profile/update}" method="post" class="space-y-6">
             <div>
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Full Name</label>
-                <input type="text" name="fullName" th:value="${name}" required class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem] focus:outline-amber-500 font-bold text-slate-700">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Full
+                    Name</label>
+                <input type="text" name="fullName" th:value="${name}" required
+                       class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem] focus:outline-amber-500 font-bold text-slate-700">
             </div>
             <div class="grid grid-cols-2 gap-4">
-                <input type="text" name="phone" th:value="${phone}" placeholder="Phone" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem]">
-                <input type="text" name="address" th:value="${address}" placeholder="Address" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem]">
+                <input type="text" name="phone" th:value="${phone}" placeholder="Phone"
+                       class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem]">
+                <input type="text" name="address" th:value="${address}" placeholder="Address"
+                       class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem]">
             </div>
-            <button type="submit" class="w-full bg-slate-900 text-white font-black py-5 rounded-[1.5rem] hover:bg-amber-600 uppercase text-xs tracking-[0.2em]">Save Changes</button>
+            <button type="submit"
+                    class="w-full bg-slate-900 text-white font-black py-5 rounded-[1.5rem] hover:bg-amber-600 uppercase text-xs tracking-[0.2em]">
+                Save Changes
+            </button>
         </form>
     </div>
 </div>
 
-<button id="chatToggle" class="fixed bottom-6 right-6 w-14 h-14 bg-[#2AABEE] text-white rounded-full shadow-xl flex items-center justify-center z-[200] hover:scale-110 transition">
-    <i class="fab fa-telegram-plane text-2xl"></i>
-</button>
-
+<div th:replace="~{chat-box}"></div>
 <script>
     // Profile Modal Toggle
     function toggleProfileModal(show) {
