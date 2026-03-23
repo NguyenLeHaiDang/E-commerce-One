@@ -50,4 +50,11 @@ public class UserController {
 
         return "redirect:/account";
     }
+
+    @GetMapping("/profile")
+    public String showProfile(Principal principal, Model model) {
+        User user = userService.findByEmail(principal.getName());
+        model.addAttribute("user", user);
+        return "profile";
+    }
 }
