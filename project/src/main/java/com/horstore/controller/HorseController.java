@@ -36,6 +36,23 @@ public class HorseController {
         Pageable pageable = PageRequest.of(page, 9, Sort.by("createdAt").descending());
         Page<Horse> horsePage = horseRepository.searchHorses(keyword, breedId, maxPrice, pageable);
 
+        // Wishlist logic
+        if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
+            String email = getEmailFromAuth(authentication);
+
+            if (email != null && !email.isEmpty()) {
+                // Get a list of horse IDs directly using the email
+                java.util.Set<Long> wishlistHorseIds = wishlistRepository.findHorseIdsByUserEmail(email);
+
+                // Mark the horses in the current page results
+                horsePage.getContent().forEach(horse -> {
+                    if (wishlistHorseIds.contains(horse.getId())) {
+                        horse.setInWishlist(true);
+                    }
+                });
+            }
+        }
+
         model.addAttribute("horses", horsePage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", horsePage.getTotalPages());
@@ -60,19 +77,27 @@ public class HorseController {
         return "horse-detail";
     }
 
-    // DRY: Helper to avoid repeating user logic in every method
     private void setupUserContext(Model model, Authentication auth) {
         if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
-            String email = "";
-            if (auth.getPrincipal() instanceof OAuth2User oauth) email = oauth.getAttribute("email");
-            else if (auth.getPrincipal() instanceof UserDetails user) email = user.getUsername();
+            String email = getEmailFromAuth(auth);
 
             userRepository.findByEmail(email).ifPresent(user -> {
                 model.addAttribute("name", user.getFullName());
-                model.addAttribute("wishlistCount", wishlistRepository.countByUser(user));
+                // FIX: Changed countByUser(user) to countByUserEmail(email)
+                model.addAttribute("wishlistCount", wishlistRepository.countByUserEmail(email));
             });
         } else {
             model.addAttribute("wishlistCount", 0);
         }
+    }
+
+    private String getEmailFromAuth(Authentication auth) {
+        if (auth == null) return null;
+        if (auth.getPrincipal() instanceof OAuth2User oauth) {
+            return oauth.getAttribute("email");
+        } else if (auth.getPrincipal() instanceof UserDetails user) {
+            return user.getUsername(); // In Spring Security, 'username' maps to the email field
+        }
+        return null;
     }
 }

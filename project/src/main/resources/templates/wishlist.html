@@ -63,53 +63,40 @@
                                 class="group bg-white rounded-[2.5rem] p-5 shadow-sm border border-gray-100 hover:border-amber-200 hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-500">
                                 <div class="flex flex-col sm:flex-row items-center gap-6">
 
-                                    <div
-                                        class="w-full sm:w-36 h-36 bg-slate-100 rounded-[2rem] overflow-hidden shadow-inner relative">
-                                        <img th:src="${item.imageUrl}"
-                                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                            alt="Horse">
-                                        <div
-                                            class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors">
-                                        </div>
+                                    <div class="w-full sm:w-36 h-36 bg-slate-100 rounded-[2rem] overflow-hidden shadow-inner relative">
+                                        <img th:src="${item.images != null && !item.images.empty ? item.images[0].imageUrl : '/assets/placeholder-horse.png'}"
+                                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                             alt="Horse">
+                                        <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors"></div>
                                     </div>
 
                                     <div class="flex-grow text-center sm:text-left">
-                                        <div
-                                            class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-2">
+                                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-2">
                                             <h3 class="text-xl font-black text-slate-800 uppercase italic"
                                                 th:text="${item.name}">Arabian Nightfall</h3>
-                                            <span
-                                                class="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-[9px] font-black uppercase tracking-tighter"
-                                                th:text="${item.breed}">Arabian</span>
+
+                                            <span class="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-[9px] font-black uppercase tracking-tighter"
+                                                  th:text="${item.breed.name}">Arabian</span>
                                         </div>
 
                                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">
-                                            Added on <span
-                                                th:text="${#temporals.format(item.addedDate, 'dd MMM, yyyy')}">12 Mar,
-                                                2026</span>
+                                            Added on <span th:text="${#temporals.format(item.createdAt, 'dd MMM, yyyy')}">12 Mar, 2026</span>
                                         </p>
 
                                         <div class="flex items-center justify-center sm:justify-start gap-4">
-                                            <span class="text-xl font-black text-slate-900"
-                                                th:text="${'$' + #numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">$45,000</span>
-                                            <span
-                                                class="flex items-center text-[9px] font-black text-green-500 uppercase tracking-widest">
-                                                <span
-                                                    class="w-1.5 h-1.5 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-                                                Available
-                                            </span>
+        <span class="text-xl font-black text-slate-900"
+              th:text="${'$' + #numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">$45,000</span>
                                         </div>
                                     </div>
 
                                     <div class="flex sm:flex-col gap-2 w-full sm:w-32">
                                         <a th:href="@{/horses/{id}(id=${item.id})}"
-                                            class="flex-1 text-center bg-slate-900 text-white px-4 py-3.5 rounded-2xl hover:bg-amber-600 transition-all duration-300 text-[10px] font-black uppercase tracking-widest">
+                                           class="flex-1 text-center bg-slate-900 text-white px-4 py-3.5 rounded-2xl hover:bg-amber-600 transition-all duration-300 text-[10px] font-black uppercase tracking-widest">
                                             View
                                         </a>
-                                        <form th:action="@{/wishlist/remove/{id}(id=${item.id})}" method="post"
-                                            class="flex-1">
+                                        <form th:action="@{/wishlist/remove/{id}(id=${item.id})}" method="post" class="flex-1">
                                             <button type="submit"
-                                                class="w-full bg-red-50 text-red-400 px-4 py-3.5 rounded-2xl hover:bg-red-500 hover:text-white transition-all duration-300 text-[10px] font-black uppercase tracking-widest">
+                                                    class="w-full bg-red-50 text-red-400 px-4 py-3.5 rounded-2xl hover:bg-red-500 hover:text-white transition-all duration-300 text-[10px] font-black uppercase tracking-widest">
                                                 Remove
                                             </button>
                                         </form>

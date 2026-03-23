@@ -125,7 +125,8 @@
                          alt="Horse">
 
                     <button th:onclick="'toggleWishlist(' + ${horse.id} + ', this)'"
-                            class="absolute top-5 left-5 w-10 h-10 bg-white/90 backdrop-blur rounded-2xl shadow-sm flex items-center justify-center text-slate-400 hover:text-red-500 transition-all z-10 group/wish">
+                            class="absolute top-5 left-5 w-10 h-10 bg-white/90 backdrop-blur rounded-2xl shadow-sm flex items-center justify-center transition-all z-10 group/wish"
+                            th:classappend="${horse != null && horse.isInWishlist} ? 'text-red-500' : 'text-slate-400'">
                         <i class="fas fa-heart transition-transform group-hover/wish:scale-110"></i>
                     </button>
 
@@ -250,31 +251,72 @@ window.location.href = url;
 }
 
     window.addEventListener('DOMContentLoaded', mkUpdateCount);
-    function toggleWishlist(horseId, btn) {
-    // Toggle visual state
-    const icon = btn.querySelector('i');
-    const isActive = btn.classList.contains('text-red-500');
 
-    if (isActive) {
-        btn.classList.remove('text-red-500', 'bg-red-50');
-        btn.classList.add('text-slate-400', 'bg-white/90');
-    } else {
+    async function toggleWishlist(horseId, btn) {
+    const icon = btn.querySelector('i');
+    const badge = document.getElementById('wishlist-count-badge');
+
+    // Get CSRF token (Spring Security requirement)
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+    try {
+        const response = await fetch(`/wishlist/toggle/${horseId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(csrfHeader ? { [csrfHeader]: csrfToken } : {})
+            }
+        });
+
+        // Redirect to login if unauthorized
+        if (response.status === 401) {
+            window.location.href = '/login';
+            return;
+        }
+
+        if (!response.ok) throw new Error('Network response was not ok');
+
+        const isAdded = await response.json(); // Backend returns true if added, false if removed
+
+        // 1. Update the Button Style
+        updateWishlistButtonUI(btn, icon, isAdded);
+
+        // 2. Update the Header Badge Real-time
+        if (badge) {
+            let currentCount = parseInt(badge.textContent) || 0;
+            const newCount = isAdded ? currentCount + 1 : Math.max(0, currentCount - 1);
+
+            badge.textContent = newCount;
+
+            // Trigger a small "pop" animation on the badge
+            badge.classList.add('scale-125', 'bg-amber-500');
+            setTimeout(() => badge.classList.remove('scale-125', 'bg-amber-500'), 300);
+        }
+
+    } catch (error) {
+        console.error('Error toggling wishlist:', error);
+        // Fallback for user feedback
+    }
+}
+
+/**
+ * Helper to handle button CSS transitions
+ */
+function updateWishlistButtonUI(btn, icon, isAdded) {
+    if (isAdded) {
         btn.classList.add('text-red-500', 'bg-red-50');
         btn.classList.remove('text-slate-400', 'bg-white/90');
+        icon.classList.replace('far', 'fas'); // Switch to solid heart if using FontAwesome
+    } else {
+        btn.classList.remove('text-red-500', 'bg-red-50');
+        btn.classList.add('text-slate-400', 'bg-white/90');
+        icon.classList.replace('fas', 'far'); // Switch to regular heart
     }
 
-    // Backend Integration Placeholder
-    console.log(`Toggling wishlist for Horse ID: ${horseId}`);
-
-    /* fetch(`/api/wishlist/toggle/${horseId}`, { method: 'POST' })
-        .then(res => {
-            if(!res.ok) throw new Error('Failed to update wishlist');
-        })
-        .catch(err => {
-            alert("Error updating wishlist. Please try again.");
-            // Revert UI if error occurs
-        });
-    */
+    // Quick scale animation for the icon
+    icon.classList.add('scale-125');
+    setTimeout(() => icon.classList.remove('scale-125'), 200);
 }
 </script>
 

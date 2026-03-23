@@ -64,6 +64,9 @@ public class Horse {
     @JoinColumn(name = "stable_id")
     private Stable stable;
 
+    @Transient
+    private boolean isInWishlist;
+
     @BatchSize(size = 10)
     @OneToMany(mappedBy = "horse", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<HorseImage> images;

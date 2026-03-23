@@ -18,30 +18,27 @@ import java.util.stream.Collectors;
 @Service
 public class WishlistServiceImpl implements WishlistService {
 
-    @Autowired
-    private WishlistRepository wishlistRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private HorseRepository horseRepository;
+    @Autowired private WishlistRepository wishlistRepository;
+    @Autowired private UserRepository userRepository;
+    @Autowired private HorseRepository horseRepository;
 
     @Override
     @Transactional
     public boolean toggleWishlist(String email, Long horseId) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        Horse horse = horseRepository.findById(horseId)
-                .orElseThrow(() -> new RuntimeException("Horse not found"));
-
-        Optional<Wishlist> existing = wishlistRepository.findByUserAndHorse(user, horse);
+        // 1. Check if the entry already exists using the Email + ID method
+        Optional<Wishlist> existing = wishlistRepository.findByEmailAndHorseId(email, horseId);
 
         if (existing.isPresent()) {
-            wishlistRepository.deleteByUserAndHorse(user, horse);
+            // 2. If it exists, remove it directly using the ID method
+            wishlistRepository.deleteByEmailAndHorseId(email, horseId);
             return false; // Removed
         } else {
+            // 3. ONLY if we need to CREATE, do we fetch the full User and Horse objects
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            Horse horse = horseRepository.findById(horseId)
+                    .orElseThrow(() -> new RuntimeException("Horse not found"));
+
             Wishlist wishlist = new Wishlist();
             wishlist.setUser(user);
             wishlist.setHorse(horse);
@@ -52,23 +49,18 @@ public class WishlistServiceImpl implements WishlistService {
     }
 
     @Override
-    // FIX 2: Changed Long to Integer to match your User entity
     public List<Horse> getHorsesInWishlist(Integer userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return wishlistRepository.findByUser(user).stream()
+        // FIX: Call the new email method and pass user.getEmail()
+        return wishlistRepository.findAllByUserEmail(user.getEmail()).stream()
                 .map(Wishlist::getHorse)
                 .collect(Collectors.toList());
     }
 
     @Override
     public boolean isHorseInWishlist(String email, Long horseId) {
-        // FIX 3: Safely handle Optional returning null if not found
-        User user = userRepository.findByEmail(email).orElse(null);
-        if (user == null) return false;
-
-        Horse horse = horseRepository.findById(horseId).orElse(null);
-        return horse != null && wishlistRepository.findByUserAndHorse(user, horse).isPresent();
+        return wishlistRepository.findByEmailAndHorseId(email, horseId).isPresent();
     }
 }
