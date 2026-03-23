@@ -181,4 +181,21 @@ public class UserServiceImpl implements UserService {
         }
         return dto;
     }
+
+    @Override
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+    }
+
+    // NEW: Centralized logic for updating profile data
+    @Override
+    @Transactional
+    public void updateUserProfile(String email, String fullName, String phone, String address) {
+        User user = findByEmail(email);
+        user.setFullName(fullName);
+        user.setPhone(phone);
+        user.setAddress(address);
+        userRepository.save(user);
+    }
 }

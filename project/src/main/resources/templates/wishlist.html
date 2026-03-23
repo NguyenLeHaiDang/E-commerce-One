@@ -124,7 +124,24 @@
         </div>
     </main>
 
-    <footer th:replace="~{footer :: mainFooter}"></footer>
+    <footer class="bg-slate-900 py-6 border-t border-slate-800">
+        <div class="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <img th:src="@{/assets/logo-footer.png}" class="h-8 w-auto object-contain opacity-80" alt="Horstore Logo">
+
+            <p class="text-gray-400 text-[10px] font-black uppercase tracking-[0.3em] text-center">
+                © 2026 Horstore Legacy Group
+            </p>
+
+            <div class="flex items-center space-x-6 text-gray-400">
+                <a href="#" class="hover:text-amber-500 transition-colors">
+                    <i class="fab fa-instagram text-xl"></i>
+                </a>
+                <a href="#" class="hover:text-amber-500 transition-colors">
+                    <i class="fab fa-facebook-f text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
 
 </body>
 
