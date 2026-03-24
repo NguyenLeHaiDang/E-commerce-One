@@ -1,6 +1,5 @@
 package com.horstore.controller;
 
-import org.springframework.ui.Model;
 import com.horstore.entity.Horse;
 import com.horstore.entity.User;
 import com.horstore.service.UserService;
@@ -9,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -27,28 +27,19 @@ public class WishlistController {
     // 1. Show the Wishlist Page
     @GetMapping
     public String showWishlist(Principal principal, Model model) {
-        // Guard clause: If not logged in, go to login
         if (principal == null) return "redirect:/login";
 
-        // Fetch User Data
+        // Fetch the specific wishlist items for the BODY
         User user = userService.findByEmail(principal.getName());
-
-        // Fetch horses in user's wishlist
         List<Horse> wishlistHorses = wishlistService.getHorsesInWishlist(user.getUserId());
 
-        // --- MODEL ATTRIBUTES FOR WISHLIST CONTENT ---
+        // Add data needed for the wishlist BODY (content)
         model.addAttribute("wishlistItems", wishlistHorses);
-        model.addAttribute("user", user);
-
-        // --- MANDATORY ATTRIBUTES FOR HEADER.HTML ---
-        model.addAttribute("name", user.getFullName());
-        model.addAttribute("email", user.getEmail());
-        model.addAttribute("wishlistCount", wishlistHorses.size());
 
         return "wishlist";
     }
 
-    // 2. Handle "Remove from Wishlist" (Redirect version)
+    // 2. Handle "Remove"
     @PostMapping("/remove/{id}")
     public String removeFromWishlist(@PathVariable Integer id, Principal principal) {
         if (principal != null) {
@@ -57,7 +48,7 @@ public class WishlistController {
         return "redirect:/wishlist";
     }
 
-    // 3. Optional: API for "Heart" button toggles on Marketplace
+    // 3. API Toggle
     @PostMapping("/toggle/{horseId}")
     @ResponseBody
     public ResponseEntity<?> toggleWishlist(@PathVariable Long horseId, Principal principal) {
@@ -68,4 +59,3 @@ public class WishlistController {
         return ResponseEntity.ok(isAdded);
     }
 }
-

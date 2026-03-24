@@ -29,16 +29,10 @@ public class UserController {
     public String showProfile(Principal principal, Model model) {
         if (principal == null) return "redirect:/login";
 
-        try {
-            User user = userService.findByEmail(principal.getName());
-            model.addAttribute("user", user);
-            // For header/sidebar
-            model.addAttribute("name", user.getFullName());
-            model.addAttribute("email", user.getEmail());
-            model.addAttribute("wishlistCount", 0);
-        } catch (Exception e) {
-            model.addAttribute("name", "User");
-        }
+        // Fetch data specific to the Profile BODY
+        User user = userService.findByEmail(principal.getName());
+        model.addAttribute("user", user);
+
         return "profile";
     }
 
