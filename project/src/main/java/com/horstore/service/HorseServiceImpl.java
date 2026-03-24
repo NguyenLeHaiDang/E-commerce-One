@@ -42,6 +42,7 @@ public class HorseServiceImpl implements HorseService {
         HorseImage image = new HorseImage();
         image.setHorse(horse);
         image.setImageUrl(imageUrl);
+        image.setCreatedAt(java.time.LocalDateTime.now());
         HorseImage savedImage = horseImageRepository.save(image);
 
         HorseImageDto dto = new HorseImageDto();

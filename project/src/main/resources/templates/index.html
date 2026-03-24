@@ -153,15 +153,18 @@
 <section id="contact" class="py-24 bg-white">
     <div class="container mx-auto px-4 text-center max-w-3xl">
         <h2 class="text-4xl font-bold mb-4 uppercase">Get In Touch</h2>
-        <form class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-12">
-            <input type="text" placeholder="Your Name"
+        <form id="homeInquiryForm" class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-12">
+            <input type="text" id="inquiryName" placeholder="Your Name" required
                    class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
-            <input type="email" placeholder="Email Address"
+
+            <input type="email" id="inquiryEmail" placeholder="Email Address" required
                    class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50">
-            <textarea placeholder="Tell us about your requirements..."
+
+            <textarea id="inquiryMessage" placeholder="Tell us about your requirements..." required
                       class="p-4 border border-gray-200 rounded-lg focus:outline-amber-600 bg-gray-50 md:col-span-2 h-32"></textarea>
-            <button type="button"
-                    class="md:col-span-2 bg-amber-600 text-white font-bold py-4 rounded-lg hover:bg-amber-700 transition shadow-xl uppercase tracking-widest">
+
+            <button type="submit" id="submitInquiryBtn"
+                    class="md:col-span-2 bg-amber-600 text-white font-bold py-4 rounded-lg hover:bg-amber-700 transition shadow-xl uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed">
                 Send Inquiry
             </button>
         </form>
@@ -257,6 +260,54 @@
                 element.scrollIntoView();
                 document.documentElement.removeAttribute('data-loading');
             }
+        }
+    });
+
+    document.getElementById('homeInquiryForm').addEventListener('submit', async function(e) {
+        e.preventDefault(); // Chặn trình duyệt reload lại trang khi ấn submit
+
+        // 1. Lấy dữ liệu từ các ô input
+        const name = document.getElementById('inquiryName').value.trim();
+        const email = document.getElementById('inquiryEmail').value.trim();
+        const message = document.getElementById('inquiryMessage').value.trim();
+
+        // 2. Map đúng tên biến với InquiryDto ở Backend
+        const dataToSend = {
+            customerName: name,
+            email: email,
+            message: message
+        };
+
+        // 3. Hiệu ứng UX: Đổi chữ ở nút và làm mờ nút để tránh click 2 lần
+        const submitBtn = document.getElementById('submitInquiryBtn');
+        const originalText = submitBtn.innerText;
+        submitBtn.innerText = "SENDING...";
+        submitBtn.disabled = true;
+
+        try {
+            // 4. Gửi Request lên API
+            const response = await fetch('/api/inquiries/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dataToSend)
+            });
+
+            if (response.ok) {
+                alert("Thank you! Your inquiry has been sent successfully. Our team will contact you soon.");
+                this.reset(); // Xóa sạch form cho khách hàng
+            } else {
+                const errorMsg = await response.text();
+                alert("Oops! Something went wrong: " + errorMsg);
+            }
+        } catch (error) {
+            console.error("Fetch Error:", error);
+            alert("A network error occurred. Please try again later.");
+        } finally {
+            // 5. Trả lại trạng thái ban đầu cho nút bấm dù thành công hay thất bại
+            submitBtn.innerText = originalText;
+            submitBtn.disabled = false;
         }
     });
 </script>

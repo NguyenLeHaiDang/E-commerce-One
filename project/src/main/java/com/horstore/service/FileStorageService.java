@@ -9,7 +9,7 @@ import java.nio.file.*;
 public class FileStorageService {
 
     // Trỏ đường dẫn lưu file vào thư mục img của project
-    private final String UPLOAD_DIR = "project/src/main/resources/static/assets/images/";
+    private final String UPLOAD_DIR = "uploads/images/";
 
     public String storeFile(MultipartFile file) {
         if (file == null || file.isEmpty()) return null;
@@ -17,7 +17,7 @@ public class FileStorageService {
             Path uploadPath = Paths.get(UPLOAD_DIR);
             if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
 
-            String fileName = file.getOriginalFilename();
+            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
             Path filePath = uploadPath.resolve(fileName);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 

@@ -12,7 +12,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        Path uploadDir = Paths.get("project/src/main/resources/static/assets/images");
+        Path uploadDir = Paths.get("uploads/images");
         String uploadPath = uploadDir.toFile().getAbsolutePath();
 
         // Đã sửa lại tiền tố 'file:' cho chuẩn Windows và thêm 'classpath:' làm fallback
