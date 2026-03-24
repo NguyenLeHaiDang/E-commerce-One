@@ -125,7 +125,89 @@
         </div>
     </div>
 </footer>
+<div id="bookingModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeBooking()"></div>
 
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100">
+            <div class="px-8 pt-8 pb-4 flex justify-between items-start">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 italic uppercase tracking-tight">Book a Viewing</h2>
+                    <p class="text-xs font-bold text-amber-600 uppercase tracking-widest mt-1" th:text="${horse.name}">
+                        Horse Name</p>
+                </div>
+                <button onclick="closeBooking()" class="text-slate-400 hover:text-slate-900 transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <form th:action="@{/bookings/request}" method="POST" class="p-8 space-y-5">
+                <input type="hidden" name="horseId" th:value="${horse.id}">
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Select
+                        Date</label>
+                    <div class="relative">
+                        <i class="fas fa-calendar-alt absolute left-4 top-1/2 -translate-y-1/2 text-amber-500"></i>
+                        <input type="date" required name="date"
+                               class="w-full pl-12 pr-4 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-amber-500 font-bold text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Preferred
+                        Time</label>
+                    <div class="relative">
+                        <i class="fas fa-clock absolute left-4 top-1/2 -translate-y-1/2 text-amber-500"></i>
+                        <select required name="time"
+                                class="w-full pl-12 pr-4 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-amber-500 font-bold text-sm appearance-none">
+                            <option value="morning">Morning (08:00 - 11:00)</option>
+                            <option value="afternoon">Afternoon (13:00 - 16:00)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Message
+                        (Optional)</label>
+                    <textarea name="message" rows="3" placeholder="Any specific questions?..."
+                              class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-amber-500 font-medium text-sm"></textarea>
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-slate-900 text-white font-black py-5 rounded-2xl hover:bg-amber-600 transition shadow-lg uppercase text-xs tracking-[0.2em] mt-4">
+                    Send Request
+                </button>
+
+                <p class="text-[9px] text-center text-slate-400 font-bold uppercase tracking-widest">
+                    Our concierge will contact you to confirm the appointment.
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{chat-box}"></div>
+
+<script>
+    function requestBooking() {
+        const modal = document.getElementById('bookingModal');
+        modal.classList.remove('hidden');
+        // Prevent background scrolling
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeBooking() {
+        const modal = document.getElementById('bookingModal');
+        modal.classList.add('hidden');
+        // Re-enable scrolling
+        document.body.style.overflow = 'auto';
+    }
+
+    // Close modal if user presses 'Escape' key
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeBooking();
+    });
+</script>
 </body>
 </html>
 
