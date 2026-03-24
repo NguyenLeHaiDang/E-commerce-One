@@ -1,6 +1,7 @@
 package com.horstore.controller;
 
 import com.horstore.dto.HorseDto;
+import com.horstore.dto.HorseImageDto;
 import com.horstore.service.HorseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,16 @@ public class HorseApiController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         horseService.deleteHorse(id);
+    }
+
+    @PostMapping("/{id}/images")
+    public HorseImageDto addImage(@PathVariable Long id, @RequestParam("imageFile") org.springframework.web.multipart.MultipartFile file) {
+        return horseService.addHorseImage(id, file);
+    }
+
+    @DeleteMapping("/images/{imageId}")
+    public void deleteImage(@PathVariable Long imageId) {
+        horseService.deleteHorseImage(imageId);
     }
 
 }
