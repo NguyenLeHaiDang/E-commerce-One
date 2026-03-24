@@ -1,6 +1,9 @@
 package com.horstore.service;
 
 import com.horstore.dto.HorseDto;
+import com.horstore.dto.HorseImageDto;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 public interface HorseService {
@@ -13,4 +16,7 @@ public interface HorseService {
 
     void deleteHorse(Long id);
 
+    HorseImageDto addHorseImage(Long horseId, MultipartFile file);
+
+    void deleteHorseImage(Long imageId);
 }
