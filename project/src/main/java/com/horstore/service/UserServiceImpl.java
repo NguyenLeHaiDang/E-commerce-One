@@ -188,14 +188,18 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
     }
 
-    // NEW: Centralized logic for updating profile data
     @Override
     @Transactional
     public void updateUserProfile(String email, String fullName, String phone, String address) {
-        User user = findByEmail(email);
-        user.setFullName(fullName);
-        user.setPhone(phone);
-        user.setAddress(address);
-        userRepository.save(user);
+        // userRepository.findByEmail returns an Optional, so we must use .orElse(null) or .get()
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user != null) {
+            user.setFullName(fullName);
+            user.setPhone(phone);
+            user.setAddress(address);
+
+            userRepository.save(user);
+        }
     }
 }

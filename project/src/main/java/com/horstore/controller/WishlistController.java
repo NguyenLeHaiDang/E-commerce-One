@@ -27,25 +27,32 @@ public class WishlistController {
     // 1. Show the Wishlist Page
     @GetMapping
     public String showWishlist(Principal principal, Model model) {
+        // Guard clause: If not logged in, go to login
         if (principal == null) return "redirect:/login";
 
-        String email = principal.getName();
-        User user = userService.findByEmail(email);
+        // Fetch User Data
+        User user = userService.findByEmail(principal.getName());
 
         // Fetch horses in user's wishlist
         List<Horse> wishlistHorses = wishlistService.getHorsesInWishlist(user.getUserId());
 
+        // --- MODEL ATTRIBUTES FOR WISHLIST CONTENT ---
         model.addAttribute("wishlistItems", wishlistHorses);
         model.addAttribute("user", user);
+
+        // --- MANDATORY ATTRIBUTES FOR HEADER.HTML ---
+        model.addAttribute("name", user.getFullName());
+        model.addAttribute("email", user.getEmail());
+        model.addAttribute("wishlistCount", wishlistHorses.size());
 
         return "wishlist";
     }
 
-    // 2. Handle "Remove from Wishlist"
+    // 2. Handle "Remove from Wishlist" (Redirect version)
     @PostMapping("/remove/{id}")
-    public String removeFromWishlist(@PathVariable Long id, Principal principal) {
+    public String removeFromWishlist(@PathVariable Integer id, Principal principal) {
         if (principal != null) {
-            wishlistService.toggleWishlist(principal.getName(), id);
+            wishlistService.toggleWishlist(principal.getName(), id.longValue());
         }
         return "redirect:/wishlist";
     }
