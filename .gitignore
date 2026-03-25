@@ -54,3 +54,4 @@ project/*.trace.db
 
 
 # Các file sinh ra từ trình duyệt hoặc tool build
+uploads/

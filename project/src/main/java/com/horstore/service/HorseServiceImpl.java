@@ -1,6 +1,7 @@
 package com.horstore.service;
 
 import com.horstore.dto.HorseDto;
+import com.horstore.dto.HorseImageDto;
 import com.horstore.entity.*;
 import com.horstore.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,38 @@ public class HorseServiceImpl implements HorseService {
     private final StableRepository stableRepository;
     private final HorseStatusRepository statusRepository;
 
+    // Dịch vụ lưu file vật lý
+    private final FileStorageService fileStorageService;
+
+    // ================== QUẢN LÝ ẢNH (GALLERY) ==================
+
+    @Transactional
+    public HorseImageDto addHorseImage(Long horseId, org.springframework.web.multipart.MultipartFile file) {
+        Horse horse = horseRepository.findById(horseId)
+                .orElseThrow(() -> new RuntimeException("Horse not found"));
+
+        // Gọi service lưu file vật lý và lấy đường dẫn
+        String imageUrl = fileStorageService.storeFile(file);
+
+        HorseImage image = new HorseImage();
+        image.setHorse(horse);
+        image.setImageUrl(imageUrl);
+        image.setCreatedAt(java.time.LocalDateTime.now());
+        HorseImage savedImage = horseImageRepository.save(image);
+
+        HorseImageDto dto = new HorseImageDto();
+        dto.setId(savedImage.getId());
+        dto.setImageUrl(savedImage.getImageUrl());
+        return dto;
+    }
+
+    @Transactional
+    public void deleteHorseImage(Long imageId) {
+        horseImageRepository.deleteById(imageId);
+    }
+
+    // ================== QUẢN LÝ THÔNG TIN NGỰA ==================
+
     @Override
     public List<HorseDto> getAllHorseDtos() {
         return horseRepository.findAllWithDetails()
@@ -37,19 +70,16 @@ public class HorseServiceImpl implements HorseService {
     @Override
     public HorseDto create(HorseDto dto) {
         Horse horse = new Horse();
+
+        // 1. Cập nhật thông tin chữ và khóa ngoại
         updateHorseBasicInfo(horse, dto);
         updateHorseRelationships(horse, dto);
 
+        // 2. Ghi nhận thời gian tạo
         horse.setCreatedAt(java.time.LocalDateTime.now());
-        Horse savedHorse = horseRepository.save(horse);
 
-        // XỬ LÝ LƯU ẢNH DẠNG URL
-        if (dto.getImageUrl() != null && !dto.getImageUrl().trim().isEmpty()) {
-            HorseImage image = new HorseImage();
-            image.setImageUrl(dto.getImageUrl()); // Lưu thẳng chuỗi URL
-            image.setHorse(savedHorse);
-            horseImageRepository.save(image);
-        }
+        // 3. Lưu xuống Database
+        Horse savedHorse = horseRepository.save(horse);
 
         return mapToDto(savedHorse);
     }
@@ -59,27 +89,12 @@ public class HorseServiceImpl implements HorseService {
         Horse horse = horseRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Horse not found"));
 
+        // 1. Cập nhật thông tin chữ và khóa ngoại mới
         updateHorseBasicInfo(horse, dto);
         updateHorseRelationships(horse, dto);
 
+        // 2. Lưu xuống Database
         Horse savedHorse = horseRepository.save(horse);
-
-        // CẬP NHẬT ẢNH DẠNG URL
-        if (dto.getImageUrl() != null && !dto.getImageUrl().trim().isEmpty()) {
-            List<HorseImage> images = horse.getImages();
-            if (images != null && !images.isEmpty()) {
-                // Đã có ảnh -> Cập nhật URL mới
-                HorseImage existingImage = images.get(0);
-                existingImage.setImageUrl(dto.getImageUrl());
-                horseImageRepository.save(existingImage);
-            } else {
-                // Chưa có ảnh -> Tạo mới
-                HorseImage newImage = new HorseImage();
-                newImage.setImageUrl(dto.getImageUrl());
-                newImage.setHorse(savedHorse);
-                horseImageRepository.save(newImage);
-            }
-        }
 
         return mapToDto(savedHorse);
     }
@@ -160,17 +175,29 @@ public class HorseServiceImpl implements HorseService {
             dto.setStableLocation(horse.getStable().getLocation());
         }
 
-        if (horse.getImages() != null && !horse.getImages().isEmpty()) {
-            dto.setImageUrl(horse.getImages().get(0).getImageUrl());
-        }
-
         if (horse.getType() != null) {
             dto.setTypeId(horse.getType().getId());
             dto.setTypeName(horse.getType().getName());
         }
+
         if (horse.getDiscipline() != null) {
             dto.setDisciplineId(horse.getDiscipline().getId());
             dto.setDisciplineName(horse.getDiscipline().getName());
+        }
+
+        // ĐOẠN XỬ LÝ ẢNH ĐÃ ĐƯỢC CHUYỂN VÀO ĐÂY
+        if (horse.getImages() != null && !horse.getImages().isEmpty()) {
+            // Lấy ảnh đầu tiên làm ảnh đại diện cho bảng
+            dto.setImageUrl(horse.getImages().get(0).getImageUrl());
+
+            // Map toàn bộ ảnh vào gallery
+            java.util.List<HorseImageDto> gallery = horse.getImages().stream().map(img -> {
+                HorseImageDto imgDto = new HorseImageDto();
+                imgDto.setId(img.getId());
+                imgDto.setImageUrl(img.getImageUrl());
+                return imgDto;
+            }).toList();
+            dto.setGallery(gallery);
         }
 
         return dto;

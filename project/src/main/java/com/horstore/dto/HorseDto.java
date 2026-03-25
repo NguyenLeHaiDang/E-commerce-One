@@ -44,4 +44,7 @@ public class HorseDto {
 
     private Integer typeId;
     private String typeName;
+
+    // Thêm thuộc tính này vào dưới cùng của HorseDto.java
+    private java.util.List<HorseImageDto> gallery;
 }

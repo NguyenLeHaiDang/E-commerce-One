@@ -74,103 +74,22 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <div class="overflow-x-auto">
 
                     <table class="w-full text-left">
-
-                        <thead
-                                class="bg-gray-50 text-[10px] uppercase font-bold text-gray-400 tracking-widest">
-
+                        <thead class="bg-gray-50 text-[10px] uppercase font-bold text-gray-400 tracking-widest">
                         <tr>
-
                             <th class="px-8 py-4">Customer</th>
-                            <th class="px-8 py-4">Horse</th>
                             <th class="px-8 py-4">Message</th>
                             <th class="px-8 py-4">Date</th>
                             <th class="px-8 py-4">Status</th>
                             <th class="px-8 py-4 text-right">Actions</th>
-
                         </tr>
-
                         </thead>
-
                         <tbody class="divide-y divide-gray-50 font-medium text-slate-700" id="inquiryTable">
-
-                        <tr data-status="NEW" data-customer="John Smith">
-
-                            <td class="px-8 py-6 font-bold">
-                                John Smith
-                            </td>
-
-                            <td class="px-8 py-6 text-amber-900">
-                                Arabian Star
-                            </td>
-
-                            <td class="px-8 py-6 text-gray-600 max-w-sm">
-                                Is this horse suitable for beginner riders?
-                            </td>
-
-                            <td class="px-8 py-6 text-gray-500">
-                                Mar 10 2026
-                            </td>
-
-                            <td class="px-8 py-6">
-                                            <span class="bg-yellow-100 text-yellow-700 text-[10px] px-3 py-1 rounded-full font-bold uppercase">
-                                                New
-                                            </span>
-                            </td>
-
-                            <td class="px-8 py-6 text-right">
-
-                                <div class="flex justify-end gap-2">
-
-                                    <button class="reply bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold">
-                                        Reply
-                                    </button>
-
-                                    <button class="close bg-gray-300 px-4 py-2 rounded-lg text-xs font-bold">Close
-                                    </button>
-
-                                </div>
-
+                        <tr>
+                            <td colspan="5" class="px-8 py-10 text-center text-gray-400 font-bold">
+                                <i class="fas fa-spinner fa-spin mr-2"></i> Loading messages...
                             </td>
                         </tr>
-
-                        <tr data-status="REPLIED" data-customer="Emily Watson">
-
-                            <td class="px-8 py-6 font-bold">
-                                Emily Watson
-                            </td>
-
-                            <td class="px-8 py-6 text-amber-900">
-                                Royal Andalusian
-                            </td>
-
-                            <td class="px-8 py-6 text-gray-600 max-w-sm">
-                                Can I book a visit this weekend?
-                            </td>
-
-                            <td class="px-8 py-6 text-gray-500">
-                                Mar 11 2026
-                            </td>
-
-                            <td class="px-8 py-6">
-
-                                            <span class="bg-blue-100 text-blue-700 text-[10px] px-3 py-1 rounded-full font-bold uppercase">
-                                                Replied
-                                            </span>
-
-                            </td>
-
-                            <td class="px-8 py-6 text-right">
-
-                                <button class="view bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold">
-                                    View
-                                </button>
-
-                            </td>
-
-                        </tr>
-
                         </tbody>
-
                     </table>
 
                 </div>
@@ -182,101 +101,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
     </div>
 
 </main>
-<script>
-
-    const filterBtn = document.getElementById("filterBtn");
-    const statusFilter = document.getElementById("statusFilter");
-    const searchInput = document.getElementById("searchCustomer");
-    const rows = document.querySelectorAll("#inquiryTable tr");
-
-    /* FILTER FUNCTION */
-    function applyFilters() {
-
-        const statusValue = statusFilter.value.toUpperCase();
-        const searchValue = searchInput.value.toLowerCase();
-
-        rows.forEach(row => {
-
-            const rowStatus = row.dataset.status.toUpperCase();
-            const rowCustomer = row.dataset.customer.toLowerCase();
-
-            let statusMatch = true;
-            let searchMatch = true;
-
-            if (statusValue !== "ALL") {
-                statusMatch = rowStatus === statusValue;
-            }
-
-            if (searchValue !== "") {
-                searchMatch = rowCustomer.includes(searchValue);
-            }
-
-            if (statusMatch && searchMatch) {
-                row.style.display = "";
-            } else {
-                row.style.display = "none";
-            }
-
-        });
-
-    }
-
-    /* FILTER BUTTON */
-    filterBtn.addEventListener("click", applyFilters);
-
-    /* LIVE SEARCH */
-    searchInput.addEventListener("keyup", applyFilters);
-
-
-    /* BUTTON ACTIONS */
-
-    document.getElementById("inquiryTable").addEventListener("click", function (e) {
-
-        const row = e.target.closest("tr");
-        if (!row)
-            return;
-
-        const status = row.querySelector(".status");
-
-        /* REPLY BUTTON */
-        if (e.target.classList.contains("reply")) {
-
-            alert("Opening reply message...");
-
-            status.textContent = "REPLIED";
-            status.className = "status bg-blue-100 text-blue-700 text-[10px] px-3 py-1 rounded-full font-bold uppercase";
-
-            row.dataset.status = "REPLIED";
-
-            /* change action buttons */
-
-            const actions = row.querySelector("td:last-child");
-            actions.innerHTML = '<button class="view bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold">View</button>';
-
-        }
-
-        /* CLOSE BUTTON */
-        if (e.target.classList.contains("close")) {
-
-            row.style.transition = "0.3s";
-            row.style.opacity = "0";
-
-            setTimeout(() => {
-                row.remove();
-            }, 300);
-
-        }
-
-        /* VIEW BUTTON */
-        if (e.target.classList.contains("view")) {
-
-            const message = row.children[2].innerText;
-            alert("Customer message:\n\n" + message);
-
-        }
-
-    });
-
-</script>
+<script th:src="@{/js/inquiry-manage.js}"></script>
 </body>
 </html>
