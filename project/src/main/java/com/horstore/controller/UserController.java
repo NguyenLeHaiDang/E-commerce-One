@@ -81,4 +81,13 @@ public class UserController {
 
         return "redirect:/profile";
     }
+
+    @GetMapping("/inquiries")
+    public String showUserInquiries(Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+
+        return "user-inquiries";
+    }
 }

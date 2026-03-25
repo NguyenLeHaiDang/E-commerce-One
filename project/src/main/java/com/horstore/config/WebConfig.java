@@ -12,12 +12,26 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        Path uploadDir = Paths.get("uploads/images");
+        String currentWorkingDir = System.getProperty("user.dir");
 
-        // Ép đường dẫn Windows (D:\...) thành đường dẫn Web chuẩn (D:/...)
+        // 1. Try the standard path first
+        Path uploadDir = Paths.get(currentWorkingDir, "uploads", "images");
+
+        // 2. If that folder doesn't exist, check the "double folder" structure
+        if (!uploadDir.toFile().exists()) {
+            uploadDir = Paths.get(currentWorkingDir, "horse-ecommerce", "uploads", "images");
+        }
+
+        // 3. If still not found, check if it's nested even deeper
+        if (!uploadDir.toFile().exists()) {
+            uploadDir = Paths.get(currentWorkingDir, "horse-ecommerce", "horse-ecommerce", "uploads", "images");
+        }
+
         String uploadPath = uploadDir.toFile().getAbsolutePath().replace("\\", "/");
 
-        // Cấu hình chuẩn 100% cho môi trường Windows (thêm đủ 3 dấu gạch chéo file:///)
+        System.out.println("TEAM DEBUG: Verified path is: " + uploadPath);
+        System.out.println("DEBUG: Does folder exist? " + uploadDir.toFile().exists());
+
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("file:///" + uploadPath + "/");
     }
