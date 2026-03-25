@@ -40,7 +40,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 </div>
 
                 <!-- FORM -->
-                <form th:action="@{/account/update}" th:object="${user}" method="post" class="p-10 space-y-8">
+                <form th:action="@{/profile/user-details}" th:object="${user}" method="post" class="p-10 space-y-8">
 
                     <input type="hidden" th:field="*{userId}">
 
@@ -121,8 +121,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
                     <!-- SUBMIT -->
                     <div class="pt-10 flex justify-end">
-                        <button type="button" onclick="toggleModal('otpModal', true)"
-                                class="bg-amber-600 text-white px-10 py-4 rounded-2xl font-black uppercase text-xs">
+                        <button type="submit"
+                                class="bg-amber-600 text-white px-10 py-4 rounded-2xl font-black uppercase text-xs hover:bg-amber-700 transition shadow-lg">
                             Save Changes
                         </button>
                     </div>

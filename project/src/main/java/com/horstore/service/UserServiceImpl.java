@@ -202,4 +202,17 @@ public class UserServiceImpl implements UserService {
             userRepository.save(user);
         }
     }
+
+    @Override
+    @Transactional
+    public void updateUserPassword(String email, String rawPassword) {
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user != null) {
+            // Hash the password before saving
+            String encodedPassword = passwordEncoder.encode(rawPassword);
+            user.setPassword(encodedPassword);
+            userRepository.save(user);
+        }
+    }
 }
