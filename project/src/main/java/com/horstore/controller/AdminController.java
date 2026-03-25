@@ -71,4 +71,9 @@ public class AdminController {
         model.addAttribute("roles", roleRepository.findAll());
         return "user-manage";
     }
+
+    @GetMapping("/inquiries")
+    public String manageInquiries() {
+        return "inquiries";
+    }
 }
