@@ -29,10 +29,6 @@ public class UserController {
     public String showProfile(Principal principal, Model model) {
         if (principal == null) return "redirect:/login";
 
-        // Fetch data specific to the Profile BODY
-        User user = userService.findByEmail(principal.getName());
-        model.addAttribute("user", user);
-
         return "profile";
     }
 
@@ -43,9 +39,6 @@ public class UserController {
     @GetMapping("/profile/user-details")
     public String showUserDetailsForm(Principal principal, Model model) {
         if (principal == null) return "redirect:/login";
-
-        User user = userService.findByEmail(principal.getName());
-        model.addAttribute("user", user);
 
         return "user-details";
     }
@@ -59,31 +52,33 @@ public class UserController {
             @RequestParam String fullName,
             @RequestParam String phone,
             @RequestParam String address,
+            @RequestParam(required = false) String newPassword,
+            @RequestParam(required = false) String confirmPassword,
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
         if (principal == null) return "redirect:/login";
+        String email = principal.getName();
 
         try {
-            // Update DB
-            userService.updateUserProfile(principal.getName(), fullName, phone, address);
+            // Logic for updating profile
+            userService.updateUserProfile(email, fullName, phone, address);
 
-            // Optional: Refresh Security Context if display the name in the header
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            Authentication newAuth = new UsernamePasswordAuthenticationToken(
-                    principal.getName(),
-                    auth.getCredentials(),
-                    auth.getAuthorities()
-            );
-            SecurityContextHolder.getContext().setAuthentication(newAuth);
+            // Logic for updating password
+            if (newPassword != null && !newPassword.trim().isEmpty()) {
+                if (!newPassword.equals(confirmPassword)) {
+                    redirectAttributes.addFlashAttribute("profileError", "Passwords do not match!");
+                    return "redirect:/profile/user-details";
+                }
+                userService.updateUserPassword(email, newPassword);
+            }
 
-            redirectAttributes.addFlashAttribute("profileSuccess", "Legacy Profile updated successfully!");
+            redirectAttributes.addFlashAttribute("profileSuccess", "Profile updated successfully!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("profileError", "Update failed: " + e.getMessage());
-            return "redirect:/profile/user-details"; // Stay on edit page if it fails
+            return "redirect:/profile/user-details";
         }
 
-        // Redirect back to the main dashboard after success
         return "redirect:/profile";
     }
 }

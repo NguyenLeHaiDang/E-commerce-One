@@ -13,6 +13,7 @@ public interface UserService {
     // Profile Management
     User findByEmail(String email);
     void updateUserProfile(String email, String fullName, String phone, String address);
+    void updateUserPassword(String email, String rawPassword);
 
     // Admin Management (Entities)
     List<User> getAllUsers();
