@@ -21,7 +21,7 @@ public class FileStorageService {
             Path filePath = uploadPath.resolve(fileName);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-            return "/assets/images/" + fileName; // Trả về đường dẫn để lưu DB
+            return "/images/" + fileName; // Trả về đường dẫn để lưu DB
         } catch (IOException e) {
             throw new RuntimeException("Lỗi lưu file ảnh: " + e.getMessage(), e);
         }
